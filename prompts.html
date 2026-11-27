@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generador de Prompts Vecinales | Vecinalismo en la Era Digital</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --bg-primary: #0f1923;
+    --bg-secondary: #1a2a3a;
+    --bg-card: #1e3044;
+    --orange: #E8913A;
+    --orange-glow: rgba(232, 145, 58, 0.3);
+    --cyan: #4ECDC4;
+    --cyan-glow: rgba(78, 205, 196, 0.2);
+    --white: #f0f4f8;
+    --gray: #8899aa;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg-primary);
+    color: var(--white);
+    min-height: 100vh;
+  }
+
+  .bg-grid {
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(78,205,196,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(78,205,196,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none; z-index: 0;
+  }
+
+  .container {
+    position: relative; z-index: 1;
+    max-width: 720px; margin: 0 auto; padding: 30px 20px;
+  }
+
+  .header {
+    text-align: center; margin-bottom: 36px;
+    animation: fadeInDown 0.8s ease;
+  }
+
+  .header-tag {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    letter-spacing: 3px; text-transform: uppercase; color: var(--orange);
+    background: rgba(232,145,58,0.1); border: 1px solid rgba(232,145,58,0.3);
+    padding: 6px 16px; border-radius: 20px; margin-bottom: 20px;
+  }
+
+  .header h1 {
+    font-family: 'Outfit', sans-serif; font-size: 2rem;
+    font-weight: 800; line-height: 1.2; margin-bottom: 8px;
+  }
+  .header h1 span { color: var(--cyan); }
+  .header p { color: var(--gray); font-size: 0.92rem; line-height: 1.5; }
+
+  /* STEP INDICATOR */
+  .steps-bar {
+    display: flex; gap: 6px; margin-bottom: 28px;
+    animation: fadeIn 1s ease;
+  }
+  .step-dot {
+    flex: 1; height: 5px; border-radius: 4px;
+    background: var(--bg-card); transition: background 0.4s ease;
+  }
+  .step-dot.active { background: linear-gradient(90deg, var(--orange), var(--cyan)); }
+  .step-dot.done { background: var(--cyan); }
+
+  /* CARDS */
+  .card {
+    background: var(--bg-secondary); border: 1px solid rgba(78,205,196,0.1);
+    border-radius: 16px; padding: 28px 24px; margin-bottom: 20px;
+    animation: slideUp 0.5s ease;
+  }
+
+  .card-label {
+    font-family: 'Outfit', sans-serif; font-size: 0.75rem;
+    font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--cyan); margin-bottom: 10px;
+  }
+
+  .card-title {
+    font-size: 1.1rem; font-weight: 600; margin-bottom: 6px;
+  }
+
+  .card-desc {
+    font-size: 0.85rem; color: var(--gray); margin-bottom: 18px; line-height: 1.5;
+  }
+
+  /* CATEGORY GRID */
+  .cat-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  }
+
+  .cat-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    padding: 18px 12px; background: var(--bg-card);
+    border: 2px solid transparent; border-radius: 12px;
+    cursor: pointer; transition: all 0.3s ease;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: var(--white); font-size: 0.82rem; font-weight: 500;
+    text-align: center;
+  }
+
+  .cat-btn:hover { border-color: var(--cyan); background: rgba(78,205,196,0.08); }
+  .cat-btn.selected { border-color: var(--orange); background: rgba(232,145,58,0.1); }
+
+  .cat-icon {
+    font-size: 1.8rem; width: 50px; height: 50px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(78,205,196,0.1); border-radius: 12px;
+    transition: all 0.3s ease;
+  }
+  .cat-btn.selected .cat-icon { background: rgba(232,145,58,0.15); }
+
+  /* INPUT FIELDS */
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block; font-size: 0.82rem; font-weight: 600;
+    color: var(--cyan); margin-bottom: 6px;
+  }
+  .field input, .field textarea, .field select {
+    width: 100%; padding: 12px 14px;
+    background: var(--bg-card); border: 1px solid rgba(78,205,196,0.2);
+    border-radius: 10px; color: var(--white); font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.9rem; outline: none; transition: border-color 0.3s;
+  }
+  .field input:focus, .field textarea:focus, .field select:focus {
+    border-color: var(--orange);
+  }
+  .field textarea { resize: vertical; min-height: 70px; }
+  .field select option { background: var(--bg-card); color: var(--white); }
+  .field .hint { font-size: 0.75rem; color: var(--gray); margin-top: 4px; }
+
+  /* BUTTONS */
+  .nav-buttons { display: flex; justify-content: space-between; gap: 12px; }
+
+  .btn {
+    padding: 12px 28px; border-radius: 10px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.9rem; font-weight: 600; cursor: pointer;
+    transition: all 0.3s ease; border: none;
+  }
+  .btn-back {
+    background: transparent; border: 1px solid var(--gray); color: var(--gray);
+  }
+  .btn-back:hover { border-color: var(--white); color: var(--white); }
+  .btn-next {
+    background: linear-gradient(135deg, var(--orange), #d47a28);
+    color: var(--bg-primary); margin-left: auto;
+  }
+  .btn-next:hover { transform: translateY(-2px); box-shadow: 0 6px 20px var(--orange-glow); }
+  .btn-next:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  /* RESULT */
+  .result-box {
+    background: var(--bg-card); border-radius: 12px; padding: 20px;
+    border-left: 4px solid var(--orange); margin-bottom: 16px;
+    position: relative;
+  }
+
+  .result-box pre {
+    white-space: pre-wrap; word-wrap: break-word;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.9rem; line-height: 1.7; color: var(--white);
+  }
+
+  .result-box .prompt-section {
+    margin-bottom: 12px;
+  }
+
+  .result-box .prompt-label {
+    font-weight: 700; color: var(--orange); display: block; margin-bottom: 2px;
+  }
+
+  .copy-btn {
+    position: absolute; top: 12px; right: 12px;
+    background: var(--cyan); color: var(--bg-primary);
+    border: none; padding: 6px 14px; border-radius: 8px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .copy-btn:hover { transform: scale(1.05); }
+  .copy-btn.copied { background: var(--orange); }
+
+  .ia-badges {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px;
+  }
+  .ia-badge {
+    font-size: 0.78rem; font-weight: 600; padding: 5px 14px;
+    border-radius: 20px; background: rgba(78,205,196,0.1);
+    border: 1px solid rgba(78,205,196,0.3); color: var(--cyan);
+  }
+
+  .btn-restart {
+    background: transparent; border: 2px solid var(--cyan); color: var(--cyan);
+    padding: 12px 32px; border-radius: 10px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.9rem; font-weight: 600; cursor: pointer;
+    transition: all 0.3s ease; display: block; margin: 0 auto;
+  }
+  .btn-restart:hover { background: var(--cyan); color: var(--bg-primary); }
+
+  .footer {
+    text-align: center; margin-top: 40px; padding-top: 20px;
+    border-top: 1px solid rgba(78,205,196,0.1);
+    color: var(--gray); font-size: 0.75rem;
+  }
+  .footer span { color: var(--orange); font-weight: 600; }
+
+  .hidden { display: none; }
+
+  @keyframes fadeInDown { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes slideUp { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
+  @media (max-width: 500px) {
+    .header h1 { font-size: 1.6rem; }
+    .cat-grid { grid-template-columns: 1fr 1fr; }
+    .cat-btn { padding: 14px 8px; font-size: 0.78rem; }
+  }
+</style>
+</head>
+<body>
+<nav style="position:relative;z-index:5;text-align:center;padding:14px 16px 0"><a href="index.html" style="display:inline-block;color:#4ECDC4;border:1px solid #4ECDC4;font:700 14px system-ui,sans-serif;padding:10px 18px;border-radius:999px;text-decoration:none">Volver a los recursos</a></nav>
+<div class="bg-grid"></div>
+<div class="container">
+
+  <div class="header">
+    <div class="header-tag">Vecinalismo en la Era Digital</div>
+    <h1>Generador de <span>Prompts</span> Vecinales</h1>
+    <p>Elegí qué necesitás, completá los datos y llevate un prompt profesional listo para usar en cualquier IA.</p>
+  </div>
+
+  <div class="steps-bar" id="steps-bar"></div>
+
+  <!-- STEP 1: Category -->
+  <div id="step-1" class="card">
+    <div class="card-label">PASO 1 DE 3</div>
+    <div class="card-title">¿Qué necesitás crear?</div>
+    <div class="card-desc">Elegí el tipo de contenido que querés generar con IA.</div>
+    <div class="cat-grid" id="cat-grid"></div>
+    <div class="nav-buttons" style="margin-top:18px;">
+      <div></div>
+      <button class="btn btn-next" id="btn1" onclick="goStep(2)" disabled>Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: Details -->
+  <div id="step-2" class="card hidden">
+    <div class="card-label">PASO 2 DE 3</div>
+    <div class="card-title" id="step2-title">Completá los datos</div>
+    <div class="card-desc">Cuantos más detalles pongas, mejor será el prompt generado.</div>
+    <div id="fields-container"></div>
+    <div class="nav-buttons" style="margin-top:12px;">
+      <button class="btn btn-back" onclick="goStep(1)">← Anterior</button>
+      <button class="btn btn-next" id="btn2" onclick="generatePrompt()">Generar prompt →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: Result -->
+  <div id="step-3" class="card hidden">
+    <div class="card-label">PROMPT LISTO</div>
+    <div class="card-title">Copiá este texto y pegalo en tu IA favorita</div>
+    <div class="card-desc">Funciona en ChatGPT, Claude, Gemini o cualquier otra.</div>
+    <div class="result-box" id="result-box">
+      <button class="copy-btn" id="copy-btn" onclick="copyPrompt()">Copiar</button>
+      <div id="prompt-output"></div>
+    </div>
+    <div class="ia-badges">
+      <span class="ia-badge">ChatGPT</span>
+      <span class="ia-badge">Claude</span>
+      <span class="ia-badge">Gemini</span>
+      <span class="ia-badge">Perplexity</span>
+    </div>
+    <div style="margin-top:20px;">
+      <button class="btn-restart" onclick="restart()">Generar otro prompt</button>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Vecinalismo en la Era Digital</span> · Gonzalo "ZeTa" Centeno · 2026
+  </div>
+</div>
+
+<script>
+const categories = [
+  { id: 'nota', icon: '📝', label: 'Nota formal', role: 'un especialista en redacción institucional y gestión comunitaria',
+    fields: [
+      { key: 'inst', label: 'Tu institución', placeholder: 'Ej: Centro Vecinal La Loma', hint: 'Nombre completo de tu Centro Vecinal o institución' },
+      { key: 'dest', label: 'Destinatario y cargo', placeholder: 'Ej: Director de la Delegación Municipal, Lic. Iván Meri' },
+      { key: 'pedido', label: '¿Qué solicitás?', placeholder: 'Ej: Colocación de luminarias LED en el polideportivo del barrio', type: 'textarea' },
+      { key: 'fund', label: 'Fundamentación', placeholder: 'Ej: Seguridad barrial, uso comunitario nocturno, eficiencia energética', type: 'textarea', hint: '¿Por qué es necesario? Razones principales' },
+      { key: 'tono', label: 'Tono', type: 'select', options: ['Formal e institucional', 'Formal pero cercano', 'Urgente y directo'] }
+    ]
+  },
+  { id: 'proyecto', icon: '📋', label: 'Proyecto comunitario', role: 'un especialista en proyectos comunitarios y participación ciudadana',
+    fields: [
+      { key: 'inst', label: 'Tu institución', placeholder: 'Ej: Centro Vecinal del B2' },
+      { key: 'nombre', label: 'Nombre del proyecto', placeholder: 'Ej: Campaña de prevención del dengue en el Distrito Alto Comedero' },
+      { key: 'desc', label: 'Descripción breve', placeholder: '¿De qué se trata el proyecto?', type: 'textarea' },
+      { key: 'benef', label: 'Beneficiarios', placeholder: 'Ej: 500 familias del Distrito Alto Comedero' },
+      { key: 'dest', label: '¿A quién se presenta?', placeholder: 'Ej: Municipalidad de San Salvador de Jujuy' },
+      { key: 'extras', label: 'Incluir', type: 'select', options: ['Fundamentación + Objetivos + Cronograma + Recursos', 'Solo fundamentación y objetivos', 'Proyecto completo con presupuesto'] }
+    ]
+  },
+  { id: 'comunicado', icon: '📢', label: 'Comunicado / Parte de prensa', role: 'un periodista comunitario especializado en comunicación barrial',
+    fields: [
+      { key: 'inst', label: 'Tu institución', placeholder: 'Ej: Centro Vecinal La Loma' },
+      { key: 'hecho', label: '¿Qué pasó o qué va a pasar?', placeholder: 'Ej: Se realizó una jornada de vacunación con el CAPS Favaloro', type: 'textarea' },
+      { key: 'cuando', label: 'Fecha y lugar', placeholder: 'Ej: Sábado 15 de junio, Plaza del barrio La Loma' },
+      { key: 'quienes', label: '¿Quiénes participaron/organizaron?', placeholder: 'Ej: Centro Vecinal, CAPS, Dirección de Zoonosis', type: 'textarea' },
+      { key: 'destino', label: '¿Para dónde es?', type: 'select', options: ['Redes sociales (Facebook/Instagram)', 'Medios de comunicación', 'WhatsApp del barrio', 'Publicación institucional'] }
+    ]
+  },
+  { id: 'encuesta', icon: '📊', label: 'Encuesta vecinal', role: 'un especialista en participación ciudadana y diagnóstico comunitario',
+    fields: [
+      { key: 'inst', label: 'Tu institución', placeholder: 'Ej: Centro Vecinal Mariano Moreno' },
+      { key: 'tema', label: '¿Sobre qué tema?', placeholder: 'Ej: Necesidades del barrio en infraestructura, seguridad y espacios verdes', type: 'textarea' },
+      { key: 'cant', label: 'Cantidad de preguntas', placeholder: 'Ej: 10', hint: 'Entre 5 y 15 es lo ideal' },
+      { key: 'formato', label: 'Formato de respuesta', type: 'select', options: ['Opciones múltiples (para Google Forms)', 'Respuestas abiertas', 'Mixto (opciones + algunas abiertas)'] }
+    ]
+  },
+  { id: 'afiche', icon: '🎨', label: 'Texto para afiche / flyer', role: 'un comunicador comunitario especializado en contenido visual para redes sociales',
+    fields: [
+      { key: 'inst', label: 'Tu institución', placeholder: 'Ej: Centro Vecinal La Loma' },
+      { key: 'evento', label: '¿Qué evento o actividad?', placeholder: 'Ej: Festejo del Día del Niño' },
+      { key: 'cuando', label: 'Fecha, hora y lugar', placeholder: 'Ej: Sábado 10 de agosto, 15 hs, Plaza del barrio' },
+      { key: 'que', label: '¿Qué va a haber?', placeholder: 'Ej: Juegos, sorteos, chocolatada, música', type: 'textarea' },
+      { key: 'red', label: '¿Para qué red social?', type: 'select', options: ['Instagram (texto corto + emojis)', 'Facebook (texto más descriptivo)', 'WhatsApp (mensaje directo)', 'Cartel impreso para el barrio'] }
+    ]
+  },
+  { id: 'capacitacion', icon: '🎓', label: 'Material de capacitación', role: 'un capacitador de líderes barriales con experiencia en formación comunitaria',
+    fields: [
+      { key: 'tema', label: '¿Sobre qué tema?', placeholder: 'Ej: Cómo funciona un Centro Vecinal y qué responsabilidades tiene cada cargo', type: 'textarea' },
+      { key: 'publico', label: '¿Para quién?', placeholder: 'Ej: Nuevos integrantes de la comisión directiva' },
+      { key: 'formato', label: 'Formato', type: 'select', options: ['Guía breve con pasos prácticos', 'Presentación con títulos y subtítulos', 'Taller con actividades y preguntas', 'Documento completo de capacitación'] },
+      { key: 'duracion', label: 'Duración estimada', placeholder: 'Ej: 1 hora', hint: 'Opcional: si es un taller, ¿cuánto dura?' }
+    ]
+  }
+];
+
+let selectedCat = null;
+let currentStep = 1;
+
+function init() {
+  const grid = document.getElementById('cat-grid');
+  categories.forEach((c, i) => {
+    const btn = document.createElement('div');
+    btn.className = 'cat-btn';
+    btn.innerHTML = `<div class="cat-icon">${c.icon}</div>${c.label}`;
+    btn.onclick = () => selectCat(i);
+    grid.appendChild(btn);
+  });
+  updateSteps();
+}
+
+function selectCat(i) {
+  selectedCat = i;
+  document.querySelectorAll('.cat-btn').forEach((b, idx) => b.classList.toggle('selected', idx === i));
+  document.getElementById('btn1').disabled = false;
+}
+
+function goStep(s) {
+  document.getElementById(`step-${currentStep}`).classList.add('hidden');
+  currentStep = s;
+  const el = document.getElementById(`step-${currentStep}`);
+  el.classList.remove('hidden');
+  el.style.animation = 'none'; el.offsetHeight; el.style.animation = 'slideUp 0.4s ease';
+
+  if (s === 2) buildFields();
+  updateSteps();
+}
+
+function updateSteps() {
+  const bar = document.getElementById('steps-bar');
+  bar.innerHTML = '';
+  for (let i = 1; i <= 3; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'step-dot' + (i === currentStep ? ' active' : (i < currentStep ? ' done' : ''));
+    bar.appendChild(dot);
+  }
+}
+
+function buildFields() {
+  const cat = categories[selectedCat];
+  document.getElementById('step2-title').textContent = `Datos para: ${cat.label}`;
+  const container = document.getElementById('fields-container');
+  container.innerHTML = '';
+
+  cat.fields.forEach(f => {
+    const div = document.createElement('div');
+    div.className = 'field';
+    let input = '';
+    if (f.type === 'textarea') {
+      input = `<textarea id="f-${f.key}" placeholder="${f.placeholder || ''}"></textarea>`;
+    } else if (f.type === 'select') {
+      input = `<select id="f-${f.key}">${f.options.map(o => `<option>${o}</option>`).join('')}</select>`;
+    } else {
+      input = `<input type="text" id="f-${f.key}" placeholder="${f.placeholder || ''}">`;
+    }
+    div.innerHTML = `<label>${f.label}</label>${input}${f.hint ? `<div class="hint">${f.hint}</div>` : ''}`;
+    container.appendChild(div);
+  });
+}
+
+function generatePrompt() {
+  const cat = categories[selectedCat];
+  const vals = {};
+  cat.fields.forEach(f => {
+    const el = document.getElementById(`f-${f.key}`);
+    vals[f.key] = el.value.trim() || el.placeholder || '';
+  });
+
+  let prompt = '';
+
+  switch (cat.id) {
+    case 'nota':
+      prompt = `ROL: Actuá como ${cat.role}.\n\nCONTEXTO: Somos ${vals.inst}. Necesitamos presentar una nota formal.\n\nOBJETIVO: Redactá una nota formal dirigida a ${vals.dest}, solicitando ${vals.pedido}. La fundamentación debe basarse en: ${vals.fund}.\n\nINSTRUCCIONES: Usá un tono ${vals.tono.toLowerCase()}. Incluí encabezado con lugar, fecha, destinatario, cuerpo con fundamentación clara y cierre protocolar. Que esté lista para imprimir y presentar.`;
+      break;
+    case 'proyecto':
+      prompt = `ROL: Actuá como ${cat.role}.\n\nCONTEXTO: Somos ${vals.inst}. Queremos presentar el proyecto "${vals.nombre}" ante ${vals.dest}.\n\nOBJETIVO: Armá un proyecto comunitario completo que incluya: ${vals.extras}.\n\nDESCRIPCIÓN: ${vals.desc}\n\nBENEFICIARIOS: ${vals.benef}\n\nINSTRUCCIONES: Usá lenguaje claro e institucional. Organizá con títulos y subtítulos. Cerrá con un llamado a la acción. Que esté listo para presentar formalmente.`;
+      break;
+    case 'comunicado':
+      prompt = `ROL: Actuá como ${cat.role}.\n\nCONTEXTO: Somos ${vals.inst}.\n\nOBJETIVO: Redactá un comunicado sobre lo siguiente: ${vals.hecho}.\n\nDATOS: Fecha y lugar: ${vals.cuando}. Participaron/organizaron: ${vals.quienes}.\n\nINSTRUCCIONES: El comunicado es para ${vals.destino.toLowerCase()}. Adaptá el tono y la extensión al canal. Incluí un título atractivo. Mencioná a todos los actores involucrados. Que sea claro, directo y profesional.`;
+      break;
+    case 'encuesta':
+      prompt = `ROL: Actuá como ${cat.role}.\n\nCONTEXTO: Somos ${vals.inst} y queremos conocer la opinión de los vecinos.\n\nOBJETIVO: Creá ${vals.cant} preguntas para una encuesta vecinal sobre: ${vals.tema}.\n\nINSTRUCCIONES: Las preguntas deben tener formato de ${vals.formato.toLowerCase()}. Usá lenguaje simple y directo, que cualquier vecino pueda entender. Incluí al final una pregunta abierta tipo "¿Qué otra necesidad tiene su barrio?". Que estén listas para cargar en Google Forms.`;
+      break;
+    case 'afiche':
+      prompt = `ROL: Actuá como ${cat.role}.\n\nCONTEXTO: Somos ${vals.inst} y necesitamos difundir una actividad.\n\nOBJETIVO: Redactá el texto para un afiche/flyer sobre: ${vals.evento}.\n\nDATOS: Fecha, hora y lugar: ${vals.cuando}. Actividades: ${vals.que}.\n\nINSTRUCCIONES: El texto es para ${vals.red.toLowerCase()}. Que sea breve, atractivo y con llamado a la acción. Incluí los datos esenciales (qué, cuándo, dónde). Sugerí colores o estilo visual si corresponde.`;
+      break;
+    case 'capacitacion':
+      prompt = `ROL: Actuá como ${cat.role}.\n\nCONTEXTO: Necesitamos preparar un material de capacitación.\n\nOBJETIVO: Creá un material sobre: ${vals.tema}. Dirigido a: ${vals.publico}.${vals.duracion ? ` Duración estimada: ${vals.duracion}.` : ''}\n\nINSTRUCCIONES: El formato debe ser ${vals.formato.toLowerCase()}. Usá lenguaje accesible, con ejemplos prácticos del vecinalismo real. Incluí conceptos clave y al final un resumen con los puntos más importantes.`;
+      break;
+  }
+
+  document.getElementById('prompt-output').innerHTML = formatPrompt(prompt);
+  goStep(3);
+}
+
+function formatPrompt(text) {
+  return text.replace(/(ROL:|CONTEXTO:|OBJETIVO:|INSTRUCCIONES:|DATOS:|DESCRIPCIÓN:|BENEFICIARIOS:)/g,
+    '<span class="prompt-label">$1</span>');
+}
+
+function copyPrompt() {
+  const text = document.getElementById('prompt-output').innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '¡Copiado!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copiar'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function restart() {
+  selectedCat = null;
+  currentStep = 1;
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('btn1').disabled = true;
+  document.getElementById('step-3').classList.add('hidden');
+  document.getElementById('step-2').classList.add('hidden');
+  const s1 = document.getElementById('step-1');
+  s1.classList.remove('hidden');
+  s1.style.animation = 'none'; s1.offsetHeight; s1.style.animation = 'slideUp 0.4s ease';
+  updateSteps();
+}
+
+init();
+</script>
+</body>
+</html>

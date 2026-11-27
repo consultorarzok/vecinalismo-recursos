@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Armá tu Red Institucional | Vecinalismo en la Era Digital</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --bg-primary: #0f1923;
+    --bg-secondary: #1a2a3a;
+    --bg-card: #1e3044;
+    --orange: #E8913A;
+    --orange-glow: rgba(232,145,58,0.3);
+    --cyan: #4ECDC4;
+    --cyan-glow: rgba(78,205,196,0.2);
+    --white: #f0f4f8;
+    --gray: #8899aa;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg-primary); color: var(--white); min-height: 100vh;
+  }
+
+  .bg-grid {
+    position: fixed; inset:0;
+    background-image: linear-gradient(rgba(78,205,196,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(78,205,196,0.03) 1px, transparent 1px);
+    background-size: 40px 40px; pointer-events:none; z-index:0;
+  }
+
+  .container { position:relative; z-index:1; max-width:720px; margin:0 auto; padding:30px 20px; }
+
+  .header { text-align:center; margin-bottom:32px; animation: fadeInDown 0.8s ease; }
+  .header-tag {
+    display:inline-block; font-size:11px; font-weight:600; letter-spacing:3px;
+    text-transform:uppercase; color:var(--orange);
+    background:rgba(232,145,58,0.1); border:1px solid rgba(232,145,58,0.3);
+    padding:6px 16px; border-radius:20px; margin-bottom:20px;
+  }
+  .header h1 { font-family:'Outfit',sans-serif; font-size:2rem; font-weight:800; line-height:1.2; margin-bottom:8px; }
+  .header h1 span { color:var(--cyan); }
+  .header p { color:var(--gray); font-size:0.92rem; line-height:1.5; }
+
+  .card {
+    background:var(--bg-secondary); border:1px solid rgba(78,205,196,0.1);
+    border-radius:16px; padding:28px 24px; margin-bottom:20px;
+  }
+
+  .card-label {
+    font-family:'Outfit',sans-serif; font-size:0.75rem; font-weight:700;
+    letter-spacing:2px; text-transform:uppercase; color:var(--cyan); margin-bottom:10px;
+  }
+
+  .card-title { font-size:1.05rem; font-weight:600; margin-bottom:14px; }
+
+  /* INSTITUTION GRID */
+  .inst-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:20px; }
+
+  .inst-btn {
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    padding:14px 8px; background:var(--bg-card); border:2px solid transparent;
+    border-radius:12px; cursor:pointer; transition:all 0.3s ease;
+    font-size:0.78rem; font-weight:500; text-align:center; color:var(--white);
+  }
+  .inst-btn:hover { border-color:var(--cyan); background:rgba(78,205,196,0.08); }
+  .inst-btn.selected { border-color:var(--orange); background:rgba(232,145,58,0.1); }
+  .inst-btn .inst-icon { font-size:1.6rem; }
+
+  /* CUSTOM ADD */
+  .add-row {
+    display:flex; gap:8px; margin-bottom:20px;
+  }
+  .add-row input {
+    flex:1; padding:10px 14px; background:var(--bg-card);
+    border:1px solid rgba(78,205,196,0.2); border-radius:10px;
+    color:var(--white); font-family:'Plus Jakarta Sans',sans-serif; font-size:0.88rem;
+    outline:none;
+  }
+  .add-row input:focus { border-color:var(--orange); }
+  .add-row button {
+    padding:10px 18px; background:var(--cyan); color:var(--bg-primary);
+    border:none; border-radius:10px; font-weight:700; cursor:pointer;
+    font-family:'Plus Jakarta Sans',sans-serif; font-size:0.85rem;
+    transition:all 0.3s ease;
+  }
+  .add-row button:hover { transform:scale(1.05); }
+
+  /* SELECTED LIST */
+  .selected-list { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px; min-height:40px; }
+  .sel-chip {
+    display:flex; align-items:center; gap:6px;
+    padding:6px 14px; background:rgba(232,145,58,0.15);
+    border:1px solid rgba(232,145,58,0.4); border-radius:20px;
+    font-size:0.82rem; font-weight:500; animation: fadeIn 0.3s ease;
+  }
+  .sel-chip .remove {
+    cursor:pointer; color:var(--orange); font-weight:700; font-size:1rem;
+    line-height:1; transition:color 0.2s;
+  }
+  .sel-chip .remove:hover { color:#ff6b6b; }
+
+  .counter {
+    text-align:center; font-size:0.85rem; color:var(--gray); margin-bottom:16px;
+  }
+  .counter strong { color:var(--orange); }
+
+  /* NETWORK VIS */
+  .network-canvas {
+    width:100%; height:360px; background:var(--bg-card);
+    border-radius:12px; margin-bottom:20px; position:relative; overflow:hidden;
+  }
+  .network-canvas svg { width:100%; height:100%; }
+
+  /* RECO CARD */
+  .reco-section { margin-top:16px; }
+  .reco-item {
+    background:var(--bg-card); border-radius:10px; padding:16px;
+    margin-bottom:10px; border-left:3px solid var(--cyan);
+  }
+  .reco-item h4 { font-size:0.88rem; font-weight:700; color:var(--cyan); margin-bottom:4px; }
+  .reco-item p { font-size:0.83rem; color:var(--gray); line-height:1.5; }
+
+  .btn-gen {
+    display:block; width:100%; padding:14px;
+    background:linear-gradient(135deg, var(--orange), #d47a28);
+    color:var(--bg-primary); border:none; border-radius:10px;
+    font-family:'Plus Jakarta Sans',sans-serif; font-size:0.95rem;
+    font-weight:700; cursor:pointer; transition:all 0.3s ease;
+  }
+  .btn-gen:hover { transform:translateY(-2px); box-shadow:0 6px 20px var(--orange-glow); }
+  .btn-gen:disabled { opacity:0.4; cursor:not-allowed; transform:none; box-shadow:none; }
+
+  .btn-restart {
+    display:block; margin:16px auto 0; background:transparent;
+    border:2px solid var(--cyan); color:var(--cyan);
+    padding:10px 28px; border-radius:10px; font-family:'Plus Jakarta Sans',sans-serif;
+    font-size:0.88rem; font-weight:600; cursor:pointer; transition:all 0.3s;
+  }
+  .btn-restart:hover { background:var(--cyan); color:var(--bg-primary); }
+
+  .footer {
+    text-align:center; margin-top:40px; padding-top:20px;
+    border-top:1px solid rgba(78,205,196,0.1); color:var(--gray); font-size:0.75rem;
+  }
+  .footer span { color:var(--orange); font-weight:600; }
+
+  .hidden { display:none; }
+
+  @keyframes fadeInDown { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  @keyframes slideUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+
+  @media(max-width:500px) {
+    .inst-grid { grid-template-columns:repeat(2,1fr); }
+    .header h1 { font-size:1.6rem; }
+    .network-canvas { height:280px; }
+  }
+</style>
+</head>
+<body>
+<nav style="position:relative;z-index:5;text-align:center;padding:14px 16px 0"><a href="index.html" style="display:inline-block;color:#4ECDC4;border:1px solid #4ECDC4;font:700 14px system-ui,sans-serif;padding:10px 18px;border-radius:999px;text-decoration:none">Volver a los recursos</a></nav>
+<div class="bg-grid"></div>
+<div class="container">
+
+  <div class="header">
+    <div class="header-tag">Vecinalismo en la Era Digital</div>
+    <h1>Armá tu <span>Red Institucional</span></h1>
+    <p>Seleccioná las instituciones de tu barrio y visualizá cómo se conectan en una red de trabajo conjunto.</p>
+  </div>
+
+  <!-- BUILDER -->
+  <div id="builder" class="card">
+    <div class="card-label">PASO 1 — ELEGÍ LAS INSTITUCIONES</div>
+    <div class="card-title">¿Qué instituciones hay en tu barrio?</div>
+    <div class="inst-grid" id="inst-grid"></div>
+
+    <div class="card-label" style="margin-top:16px;">¿FALTA ALGUNA? AGREGALA</div>
+    <div class="add-row">
+      <input type="text" id="custom-name" placeholder="Nombre de la institución">
+      <button onclick="addCustom()">Agregar</button>
+    </div>
+
+    <div class="card-label">TU RED</div>
+    <div class="selected-list" id="selected-list"></div>
+    <div class="counter" id="counter">Seleccioná al menos <strong>3 instituciones</strong> para armar tu red</div>
+
+    <button class="btn-gen" id="btn-gen" onclick="generateNetwork()" disabled>Visualizar mi Red Institucional →</button>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result" class="card hidden" style="animation:slideUp 0.6s ease;">
+    <div class="card-label">TU RED INSTITUCIONAL</div>
+    <div class="network-canvas" id="network-canvas"></div>
+
+    <div class="card-label">DIAGNÓSTICO DE TU RED</div>
+    <div id="diagnosis"></div>
+
+    <div class="reco-section">
+      <div class="card-label" style="margin-top:16px;">RECOMENDACIONES</div>
+      <div id="recommendations"></div>
+    </div>
+
+    <button class="btn-restart" onclick="restart()">Armar otra red</button>
+  </div>
+
+  <div class="footer">
+    <span>Vecinalismo en la Era Digital</span> · Gonzalo "ZeTa" Centeno · 2026
+  </div>
+</div>
+
+<script>
+const defaultInsts = [
+  { id:'cv', icon:'🏠', label:'Centro Vecinal', cat:'organizacion', color:'#E8913A' },
+  { id:'caps', icon:'🏥', label:'CAPS / Centro de Salud', cat:'salud', color:'#4ECDC4' },
+  { id:'comedor', icon:'🍲', label:'Comedor Comunitario', cat:'social', color:'#FFD93D' },
+  { id:'iglesia', icon:'⛪', label:'Iglesia / Parroquia', cat:'espiritual', color:'#C084FC' },
+  { id:'escuela', icon:'🏫', label:'Escuela', cat:'educacion', color:'#60A5FA' },
+  { id:'club', icon:'⚽', label:'Club Barrial', cat:'deporte', color:'#34D399' },
+  { id:'policia', icon:'🚔', label:'Comisaría / Seccional', cat:'seguridad', color:'#F87171' },
+  { id:'bomberos', icon:'🚒', label:'Bomberos', cat:'seguridad', color:'#FB923C' },
+  { id:'ong', icon:'🤝', label:'ONG / Fundación', cat:'social', color:'#A78BFA' },
+  { id:'caf', icon:'👨‍👩‍👧', label:'CAF / Centro de Familia', cat:'social', color:'#F472B6' },
+  { id:'cooperadora', icon:'📚', label:'Cooperadora Escolar', cat:'educacion', color:'#38BDF8' },
+  { id:'delegacion', icon:'🏛️', label:'Delegación Municipal', cat:'estado', color:'#FCD34D' },
+];
+
+let selected = [];
+let customCount = 0;
+
+function init() {
+  const grid = document.getElementById('inst-grid');
+  defaultInsts.forEach(inst => {
+    const btn = document.createElement('div');
+    btn.className = 'inst-btn';
+    btn.id = `btn-${inst.id}`;
+    btn.innerHTML = `<span class="inst-icon">${inst.icon}</span>${inst.label}`;
+    btn.onclick = () => toggleInst(inst);
+    grid.appendChild(btn);
+  });
+}
+
+function toggleInst(inst) {
+  const idx = selected.findIndex(s => s.id === inst.id);
+  if (idx >= 0) {
+    selected.splice(idx, 1);
+    document.getElementById(`btn-${inst.id}`).classList.remove('selected');
+  } else {
+    selected.push(inst);
+    document.getElementById(`btn-${inst.id}`).classList.add('selected');
+  }
+  updateUI();
+}
+
+function addCustom() {
+  const input = document.getElementById('custom-name');
+  const name = input.value.trim();
+  if (!name) return;
+  customCount++;
+  const inst = { id: `custom-${customCount}`, icon: '🏢', label: name, cat: 'otro', color: '#94A3B8', custom: true };
+  selected.push(inst);
+  input.value = '';
+  updateUI();
+}
+
+function removeInst(id) {
+  const idx = selected.findIndex(s => s.id === id);
+  if (idx >= 0) {
+    const inst = selected[idx];
+    selected.splice(idx, 1);
+    const btn = document.getElementById(`btn-${inst.id}`);
+    if (btn) btn.classList.remove('selected');
+    updateUI();
+  }
+}
+
+function updateUI() {
+  const list = document.getElementById('selected-list');
+  list.innerHTML = '';
+  selected.forEach(s => {
+    const chip = document.createElement('div');
+    chip.className = 'sel-chip';
+    chip.innerHTML = `${s.icon} ${s.label} <span class="remove" onclick="removeInst('${s.id}')">×</span>`;
+    list.appendChild(chip);
+  });
+
+  const count = selected.length;
+  const counter = document.getElementById('counter');
+  if (count < 3) {
+    counter.innerHTML = `Tenés <strong>${count}</strong> — seleccioná al menos <strong>3</strong> para armar tu red`;
+  } else {
+    counter.innerHTML = `<strong>${count} instituciones</strong> en tu red`;
+  }
+  document.getElementById('btn-gen').disabled = count < 3;
+}
+
+function generateNetwork() {
+  document.getElementById('builder').classList.add('hidden');
+  document.getElementById('result').classList.remove('hidden');
+  drawNetwork();
+  generateDiagnosis();
+  generateRecommendations();
+}
+
+function drawNetwork() {
+  const canvas = document.getElementById('network-canvas');
+  const w = canvas.offsetWidth;
+  const h = canvas.offsetHeight;
+  const cx = w / 2;
+  const cy = h / 2;
+  const n = selected.length;
+  const radius = Math.min(w, h) * 0.34;
+
+  // Position nodes in circle, CV in center if present
+  const cvIdx = selected.findIndex(s => s.id === 'cv');
+  const nodes = selected.map((s, i) => {
+    if (i === cvIdx) return { ...s, x: cx, y: cy };
+    const adjustedI = i > cvIdx && cvIdx >= 0 ? i - 1 : i;
+    const total = cvIdx >= 0 ? n - 1 : n;
+    const angle = (adjustedI / total) * Math.PI * 2 - Math.PI / 2;
+    return { ...s, x: cx + radius * Math.cos(angle), y: cy + radius * Math.sin(angle) };
+  });
+
+  // If no CV, just distribute all in circle
+  if (cvIdx < 0) {
+    nodes.forEach((nd, i) => {
+      const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
+      nd.x = cx + radius * Math.cos(angle);
+      nd.y = cy + radius * Math.sin(angle);
+    });
+  }
+
+  let svg = `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">`;
+  svg += `<defs><filter id="glow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+
+  // Draw connections
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      svg += `<line x1="${nodes[i].x}" y1="${nodes[i].y}" x2="${nodes[j].x}" y2="${nodes[j].y}" stroke="rgba(78,205,196,0.15)" stroke-width="1"/>`;
+    }
+  }
+
+  // If CV exists, draw stronger connections from CV
+  if (cvIdx >= 0) {
+    nodes.forEach((nd, i) => {
+      if (i !== cvIdx) {
+        svg += `<line x1="${nodes[cvIdx].x}" y1="${nodes[cvIdx].y}" x2="${nd.x}" y2="${nd.y}" stroke="rgba(232,145,58,0.4)" stroke-width="2" stroke-dasharray="6,4"/>`;
+      }
+    });
+  }
+
+  // Draw nodes
+  nodes.forEach((nd, i) => {
+    const r = i === cvIdx ? 32 : 24;
+    svg += `<circle cx="${nd.x}" cy="${nd.y}" r="${r}" fill="${nd.color}22" stroke="${nd.color}" stroke-width="2" filter="url(#glow)"/>`;
+    svg += `<text x="${nd.x}" y="${nd.y + 1}" text-anchor="middle" dominant-baseline="central" font-size="18">${nd.icon}</text>`;
+
+    // Label
+    const ly = nd.y + r + 16;
+    const label = nd.label.length > 18 ? nd.label.substring(0, 16) + '…' : nd.label;
+    svg += `<text x="${nd.x}" y="${ly}" text-anchor="middle" fill="#f0f4f8" font-family="Plus Jakarta Sans,sans-serif" font-size="10" font-weight="600">${label}</text>`;
+  });
+
+  svg += '</svg>';
+  canvas.innerHTML = svg;
+}
+
+function generateDiagnosis() {
+  const n = selected.length;
+  const cats = [...new Set(selected.map(s => s.cat))];
+  const hasSalud = selected.some(s => s.cat === 'salud');
+  const hasEducacion = selected.some(s => s.cat === 'educacion');
+  const hasSeguridad = selected.some(s => s.cat === 'seguridad');
+  const hasSocial = selected.some(s => s.cat === 'social');
+  const hasEstado = selected.some(s => s.cat === 'estado');
+  const hasCV = selected.some(s => s.id === 'cv');
+
+  let level = '';
+  let desc = '';
+
+  if (n <= 4) {
+    level = '🌱 Red en formación';
+    desc = `Tu red tiene ${n} instituciones y ${cats.length} áreas cubiertas. Es un buen comienzo, pero todavía podés fortalecerla sumando actores de áreas que te faltan.`;
+  } else if (n <= 7) {
+    level = '⚡ Red en crecimiento';
+    desc = `Tu red tiene ${n} instituciones y cubre ${cats.length} áreas diferentes. Tenés una base sólida. El siguiente paso es formalizar la articulación con reuniones periódicas y un grupo de WhatsApp.`;
+  } else {
+    level = '🚀 Red consolidada';
+    desc = `Tu red tiene ${n} instituciones y cubre ${cats.length} áreas. Es una red fuerte y diversa. El desafío ahora es sostenerla en el tiempo, documentar lo que hacen juntos y replicar el modelo en otros barrios.`;
+  }
+
+  if (!hasCV) desc += ' Importante: no incluiste un Centro Vecinal. La red necesita un eje articulador.';
+
+  const div = document.getElementById('diagnosis');
+  div.innerHTML = `<div class="reco-item" style="border-left-color:var(--orange);">
+    <h4>${level}</h4>
+    <p>${desc}</p>
+  </div>`;
+}
+
+function generateRecommendations() {
+  const cats = selected.map(s => s.cat);
+  const recos = [];
+
+  if (!cats.includes('salud'))
+    recos.push({ t: 'Sumá un actor de Salud', d: 'Articulá con el CAPS o centro de salud más cercano. Las campañas de vacunación, prevención del dengue y castración son excelentes primeras acciones conjuntas.' });
+  if (!cats.includes('educacion'))
+    recos.push({ t: 'Conectá con una Escuela', d: 'Las escuelas son aliados naturales. Podés coordinar talleres, jornadas recreativas o campañas de concientización que involucren a las familias del barrio.' });
+  if (!cats.includes('seguridad'))
+    recos.push({ t: 'Articulá con Seguridad', d: 'Un canal directo con la comisaría o seccional permite coordinar acciones preventivas y actuar rápido ante emergencias.' });
+  if (!cats.includes('social'))
+    recos.push({ t: 'Incorporá un actor Social', d: 'Comedores, ONGs o CAFs complementan tu red con asistencia directa a las familias más vulnerables del barrio.' });
+  if (!cats.includes('estado'))
+    recos.push({ t: 'Conectá con el Estado local', d: 'La Delegación Municipal o el Concejo Deliberante pueden canalizar obras, programas y recursos que fortalezcan tu gestión.' });
+
+  recos.push({ t: 'Armá un grupo de WhatsApp', d: 'Creá un grupo con los referentes de cada institución para coordinar en tiempo real. Es la mesa de trabajo permanente de tu red.' });
+  recos.push({ t: 'Documentá todo', d: 'Sacá fotos, escribí una breve reseña de cada actividad conjunta y compartila en redes. Eso fortalece la red y deja registro para el futuro.' });
+
+  const div = document.getElementById('recommendations');
+  div.innerHTML = recos.map(r =>
+    `<div class="reco-item"><h4>${r.t}</h4><p>${r.d}</p></div>`
+  ).join('');
+}
+
+function restart() {
+  selected = [];
+  document.querySelectorAll('.inst-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('result').classList.add('hidden');
+  const builder = document.getElementById('builder');
+  builder.classList.remove('hidden');
+  builder.style.animation = 'none'; builder.offsetHeight; builder.style.animation = 'slideUp 0.4s ease';
+  updateUI();
+}
+
+init();
+</script>
+</body>
+</html>

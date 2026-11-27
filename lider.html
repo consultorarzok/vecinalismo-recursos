@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¿Qué tipo de líder vecinal sos? | Vecinalismo en la Era Digital</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --bg-primary:#0f1923;--bg-secondary:#1a2a3a;--bg-card:#1e3044;
+    --orange:#E8913A;--orange-glow:rgba(232,145,58,0.3);
+    --cyan:#4ECDC4;--cyan-glow:rgba(78,205,196,0.2);
+    --white:#f0f4f8;--gray:#8899aa;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg-primary);color:var(--white);min-height:100vh;}
+  .bg-grid{position:fixed;inset:0;background-image:linear-gradient(rgba(78,205,196,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(78,205,196,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+  .container{position:relative;z-index:1;max-width:700px;margin:0 auto;padding:30px 20px;}
+
+  .header{text-align:center;margin-bottom:36px;animation:fadeInDown 0.8s ease;}
+  .header-tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--orange);background:rgba(232,145,58,0.1);border:1px solid rgba(232,145,58,0.3);padding:6px 16px;border-radius:20px;margin-bottom:20px;}
+  .header h1{font-family:'Outfit',sans-serif;font-size:2rem;font-weight:800;line-height:1.2;margin-bottom:8px;}
+  .header h1 span{color:var(--cyan);}
+  .header p{color:var(--gray);font-size:0.92rem;line-height:1.5;}
+
+  /* PROGRESS */
+  .progress-container{margin-bottom:28px;}
+  .progress-info{display:flex;justify-content:space-between;margin-bottom:8px;font-size:0.8rem;color:var(--gray);}
+  .progress-bar{height:6px;background:var(--bg-card);border-radius:10px;overflow:hidden;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--orange),var(--cyan));border-radius:10px;transition:width 0.5s ease;}
+
+  /* SCENARIO CARD */
+  .scenario-card{background:var(--bg-secondary);border:1px solid rgba(78,205,196,0.1);border-radius:16px;padding:28px 24px;margin-bottom:20px;animation:slideUp 0.5s ease;}
+  .scenario-tag{font-family:'Outfit',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);margin-bottom:10px;}
+  .scenario-context{font-size:0.85rem;color:var(--gray);line-height:1.6;margin-bottom:16px;padding:12px 16px;background:var(--bg-card);border-radius:10px;border-left:3px solid var(--orange);}
+  .scenario-question{font-size:1.05rem;font-weight:600;line-height:1.5;margin-bottom:20px;}
+
+  /* OPTIONS */
+  .options{display:flex;flex-direction:column;gap:10px;}
+  .option{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;background:var(--bg-card);border:2px solid transparent;border-radius:12px;cursor:pointer;transition:all 0.3s ease;font-size:0.88rem;line-height:1.4;}
+  .option:hover{border-color:var(--cyan);background:rgba(78,205,196,0.08);}
+  .option.selected{border-color:var(--orange);background:rgba(232,145,58,0.1);}
+  .option-icon{font-size:1.3rem;min-width:28px;margin-top:2px;}
+
+  /* NAV */
+  .nav-buttons{display:flex;justify-content:space-between;gap:12px;margin-top:8px;}
+  .btn{padding:12px 28px;border-radius:10px;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer;transition:all 0.3s ease;border:none;}
+  .btn-back{background:transparent;border:1px solid var(--gray);color:var(--gray);}
+  .btn-back:hover{border-color:var(--white);color:var(--white);}
+  .btn-next{background:linear-gradient(135deg,var(--orange),#d47a28);color:var(--bg-primary);margin-left:auto;}
+  .btn-next:hover{transform:translateY(-2px);box-shadow:0 6px 20px var(--orange-glow);}
+  .btn-next:disabled{opacity:0.4;cursor:not-allowed;transform:none;box-shadow:none;}
+
+  /* RESULTS */
+  .results-card{animation:fadeInUp 0.8s ease;}
+  .result-header{text-align:center;margin-bottom:24px;}
+  .result-icon{width:100px;height:100px;margin:0 auto 16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:3rem;border:3px solid var(--cyan);background:rgba(78,205,196,0.1);animation:pulse 2s infinite;}
+  .result-type{font-family:'Outfit',sans-serif;font-size:1.6rem;font-weight:800;margin-bottom:4px;}
+  .result-subtitle{color:var(--orange);font-weight:600;font-size:0.95rem;}
+
+  .result-desc{color:var(--gray);font-size:0.92rem;line-height:1.7;margin-bottom:24px;}
+
+  .trait-section{margin-bottom:20px;}
+  .trait-title{font-family:'Outfit',sans-serif;font-size:0.85rem;font-weight:700;color:var(--cyan);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;}
+
+  .trait-bar-container{margin-bottom:12px;}
+  .trait-label{display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:4px;}
+  .trait-label span:first-child{font-weight:600;color:var(--white);}
+  .trait-label span:last-child{color:var(--orange);font-weight:700;}
+  .trait-bar{height:8px;background:var(--bg-card);border-radius:6px;overflow:hidden;}
+  .trait-fill{height:100%;border-radius:6px;transition:width 1s ease;}
+
+  .reco-box{background:var(--bg-card);border-radius:12px;padding:20px;border-left:4px solid var(--orange);margin-bottom:20px;}
+  .reco-box h4{font-size:0.88rem;font-weight:700;color:var(--orange);margin-bottom:8px;}
+  .reco-box p{font-size:0.85rem;color:var(--gray);line-height:1.6;}
+
+  .book-ref{background:rgba(78,205,196,0.08);border:1px solid rgba(78,205,196,0.2);border-radius:10px;padding:14px 16px;margin-bottom:20px;font-size:0.82rem;color:var(--gray);line-height:1.5;}
+  .book-ref strong{color:var(--cyan);}
+
+  .btn-restart{display:block;margin:0 auto;background:transparent;border:2px solid var(--cyan);color:var(--cyan);padding:12px 32px;border-radius:10px;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer;transition:all 0.3s;}
+  .btn-restart:hover{background:var(--cyan);color:var(--bg-primary);}
+
+  .footer{text-align:center;margin-top:40px;padding-top:20px;border-top:1px solid rgba(78,205,196,0.1);color:var(--gray);font-size:0.75rem;}
+  .footer span{color:var(--orange);font-weight:600;}
+
+  .hidden{display:none;}
+  @keyframes fadeInDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 var(--cyan-glow)}50%{box-shadow:0 0 20px 8px var(--cyan-glow)}}
+
+  @media(max-width:500px){.header h1{font-size:1.6rem;}.option{font-size:0.82rem;padding:12px 14px;}}
+</style>
+</head>
+<body>
+<nav style="position:relative;z-index:5;text-align:center;padding:14px 16px 0"><a href="index.html" style="display:inline-block;color:#4ECDC4;border:1px solid #4ECDC4;font:700 14px system-ui,sans-serif;padding:10px 18px;border-radius:999px;text-decoration:none">Volver a los recursos</a></nav>
+<div class="bg-grid"></div>
+<div class="container">
+
+  <div class="header">
+    <div class="header-tag">Vecinalismo en la Era Digital</div>
+    <h1>¿Qué tipo de <span>líder vecinal</span> sos?</h1>
+    <p>8 escenarios reales del vecinalismo. Elegí cómo actuarías y descubrí tu perfil de liderazgo.</p>
+  </div>
+
+  <div id="quiz-section">
+    <div class="progress-container">
+      <div class="progress-info">
+        <span id="progress-label">Escenario 1 de 8</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="scenario-card" id="scenario-card">
+      <div class="scenario-tag" id="s-tag"></div>
+      <div class="scenario-context" id="s-context"></div>
+      <div class="scenario-question" id="s-question"></div>
+      <div class="options" id="options-container"></div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-back hidden" id="btn-back" onclick="prev()">← Anterior</button>
+      <button class="btn btn-next" id="btn-next" onclick="next()" disabled>Siguiente →</button>
+    </div>
+  </div>
+
+  <div id="results-section" class="hidden">
+    <div class="scenario-card results-card">
+      <div class="result-header">
+        <div class="result-icon" id="r-icon"></div>
+        <div class="result-type" id="r-type"></div>
+        <div class="result-subtitle" id="r-subtitle"></div>
+      </div>
+      <div class="result-desc" id="r-desc"></div>
+
+      <div class="trait-section">
+        <div class="trait-title">Tu perfil de liderazgo</div>
+        <div id="trait-bars"></div>
+      </div>
+
+      <div id="r-recos"></div>
+
+      <div class="book-ref" id="r-bookref"></div>
+
+      <button class="btn-restart" onclick="restart()">Descubrir otro perfil</button>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Vecinalismo en la Era Digital</span> · Gonzalo "ZeTa" Centeno · 2026
+  </div>
+</div>
+
+<script>
+// Dimensions: G=Gestor, C=Comunicador, A=Articulador, I=Innovador
+const scenarios = [
+  {
+    tag: "ESCENARIO 1 · Comunicación",
+    context: "Un diario publicó que tu barrio \"tira la casa por la ventana\" para el Día del Niño. La nota se viralizó con 2.000 reacciones y 800 comentarios. No tenés tantos recursos como promete la publicación. Los vecinos de otros barrios ya dicen que van.",
+    question: "¿Qué hacés primero?",
+    opts: [
+      { icon:"📋", text:"Armás un plan B: contactás al Estado y a aliados para conseguir más recursos rápido", dim:"G", pts:3 },
+      { icon:"📢", text:"Publicás un comunicado aclarando qué es lo que realmente van a ofrecer", dim:"C", pts:3 },
+      { icon:"🤝", text:"Llamás a las instituciones aliadas del barrio para que sumen lo que puedan", dim:"A", pts:3 },
+      { icon:"💡", text:"Usás la viralización a tu favor: proponés que sea un evento interbarrial con apoyo del municipio", dim:"I", pts:3 }
+    ]
+  },
+  {
+    tag: "ESCENARIO 2 · Gestión territorial",
+    context: "Blanquita Ontiveros, subdelegada de Alto Comedero, te dice que gestionar con notas es lento. Te propone trabajar con un mapa del barrio para marcar exactamente dónde están las necesidades.",
+    question: "¿Cómo reaccionás?",
+    opts: [
+      { icon:"🗺️", text:"Pedís el mapa de Catastro, lo imprimís y empezás a marcar cada poste de luz, cada bache, cada necesidad", dim:"G", pts:3 },
+      { icon:"📱", text:"Le sacás foto al mapa y lo compartís en el grupo de WhatsApp para que los vecinos marquen sus necesidades", dim:"C", pts:3 },
+      { icon:"🏛️", text:"Proponés una reunión con la Delegación y el CAPS para armar el mapa juntos, cada uno desde su área", dim:"A", pts:3 },
+      { icon:"💻", text:"Abrís Google My Maps y creás un mapa digital con capas para compartir con toda la comisión", dim:"I", pts:3 }
+    ]
+  },
+  {
+    tag: "ESCENARIO 3 · Participación ciudadana",
+    context: "Organizaste la instalación de luminarias LED en tu barrio. Los vecinos de cada cuadra aportan para comprar las lámparas y la Municipalidad las coloca. Pero dos vecinos se niegan a aportar diciendo que es responsabilidad del Estado.",
+    question: "¿Qué hacés?",
+    opts: [
+      { icon:"📊", text:"Les mostrás los números: cuánto sale, cuánto aporta cada uno, cuándo se instala. Datos concretos", dim:"G", pts:3 },
+      { icon:"🗣️", text:"Les contás cómo otros barrios ya lo hicieron y les mostrás las fotos del cambio", dim:"C", pts:3 },
+      { icon:"👥", text:"Los invitás a la próxima reunión con el delegado municipal para que planteen su postura directamente", dim:"A", pts:3 },
+      { icon:"⚡", text:"Seguís adelante con los que sí quieren. Cuando vean la diferencia entre la luz LED y su foco amarillo, van a pedir sumarse solos", dim:"I", pts:3 }
+    ]
+  },
+  {
+    tag: "ESCENARIO 4 · Formación y capacitación",
+    context: "Te invitan a dar un taller de comunicación digital en un congreso provincial de vecinalismo. Tenés 26 años, los asistentes son dirigentes con décadas de experiencia. Al empezar, muchos dicen: \"Yo hago mucho pero no lo comunico, no me hace falta.\"",
+    question: "¿Cómo manejás la situación?",
+    opts: [
+      { icon:"📝", text:"Les mostrás ejemplos concretos de cómo la comunicación multiplicó resultados en tu barrio, con datos reales", dim:"G", pts:3 },
+      { icon:"📸", text:"Les mostrás el antes y después de tu página de Facebook: las fotos, los partes de prensa, la interacción de los vecinos", dim:"C", pts:3 },
+      { icon:"🎯", text:"Les preguntás a ellos qué dificultades tienen y adaptás tu taller a sus necesidades en el momento", dim:"A", pts:3 },
+      { icon:"🔧", text:"Les enseñás a usar una app de diseño ahí mismo, que armen su primer flyer y se lo lleven hecho", dim:"I", pts:3 }
+    ]
+  },
+  {
+    tag: "ESCENARIO 5 · Redes institucionales",
+    context: "Tu Centro Vecinal logró recuperar su sede física. Un comedor comunitario les había prestado el espacio antes. Ahora el comedor necesita ayuda para organizar una campaña de vacunación junto al CAPS.",
+    question: "¿Qué rol tomás?",
+    opts: [
+      { icon:"📋", text:"Armás el cronograma completo: fecha, horarios, materiales, responsables de cada tarea", dim:"G", pts:3 },
+      { icon:"📢", text:"Te encargás de toda la difusión: afiches en los comercios, publicación en redes, puerta a puerta", dim:"C", pts:3 },
+      { icon:"🤝", text:"Convocás a todas las instituciones del barrio a una mesa de trabajo para que cada una aporte desde su lugar", dim:"A", pts:3 },
+      { icon:"📲", text:"Creás un grupo de WhatsApp con los referentes de cada institución para coordinar todo en tiempo real", dim:"I", pts:3 }
+    ]
+  },
+  {
+    tag: "ESCENARIO 6 · Gestión de recursos",
+    context: "Tu Centro Vecinal no tiene presupuesto propio. Necesitás organizar el festejo del Día del Niño pero solo tenés la voluntad de la comisión y algunos vecinos que quieren ayudar.",
+    question: "¿Cómo lo resolvés?",
+    opts: [
+      { icon:"📋", text:"Armás una nota formal al municipio solicitando apoyo, con fundamentación, antecedentes y plan de uso detallado", dim:"G", pts:3 },
+      { icon:"🎤", text:"Organizás una rifa solidaria con sorteo en vivo por Facebook para recaudar fondos y generar expectativa", dim:"C", pts:3 },
+      { icon:"🏪", text:"Recorrés los comercios y las instituciones del barrio pidiendo donaciones y ofreciendo mencionarlos en la difusión", dim:"A", pts:3 },
+      { icon:"💡", text:"Proponés un formato nuevo: cada familia trae algo para compartir y vos gestionás los juegos con lo que hay, sin depender de nadie", dim:"I", pts:3 }
+    ]
+  },
+  {
+    tag: "ESCENARIO 7 · Tecnología e innovación",
+    context: "Un vecinalista te dice: \"La IA es cosa de programadores, eso no es para nosotros.\" Vos sabés que un prompt bien hecho puede armar una nota formal en 5 minutos.",
+    question: "¿Cómo se lo explicás?",
+    opts: [
+      { icon:"📊", text:"Le mostrás los números: lo que antes te llevaba 1 hora ahora lo hacés en 5 minutos, y le enseñás paso a paso", dim:"G", pts:3 },
+      { icon:"📝", text:"Le dictás un prompt en voz alta, se lo hacés probar en su celular ahí mismo, y que vea el resultado", dim:"C", pts:3 },
+      { icon:"👥", text:"Lo invitás a la próxima jornada de \"IA en tu Barrio\" para que aprenda con otros dirigentes", dim:"A", pts:3 },
+      { icon:"🤖", text:"Le armás un proyecto en ChatGPT con las instrucciones de su Centro Vecinal ya cargadas para que solo tenga que preguntar", dim:"I", pts:3 }
+    ]
+  },
+  {
+    tag: "ESCENARIO 8 · Liderazgo y sucesión",
+    context: "Terminó tu mandato en el Centro Vecinal. La nueva comisión asumió pero te pide que sigas liderando todo. Sabés que si no soltás, ellos nunca van a crecer.",
+    question: "¿Qué hacés?",
+    opts: [
+      { icon:"📋", text:"Les dejás todo documentado: actas al día, notas archivadas, contactos clave, cronograma pendiente", dim:"G", pts:3 },
+      { icon:"📖", text:"Los capacitás en lo que sabés: comunicación, redes, cómo armar un parte de prensa, cómo sacar buenas fotos", dim:"C", pts:3 },
+      { icon:"🤝", text:"Los presentás con cada referente institucional del barrio para que construyan sus propios vínculos", dim:"A", pts:3 },
+      { icon:"🚀", text:"Les enseñás a usar las herramientas digitales y la IA para que gestionen de forma autónoma desde el primer día", dim:"I", pts:3 }
+    ]
+  }
+];
+
+const profiles = {
+  G: {
+    name: "El Gestor Estratégico",
+    icon: "📋",
+    subtitle: "Planificás, ejecutás y rendís cuentas",
+    desc: "Tu liderazgo se basa en la organización, la planificación y la ejecución metódica. Sos de los que tienen todo documentado, armás cronogramas, presentás notas con fundamento y llevás un registro claro de cada gestión. Tu Centro Vecinal funciona como un reloj cuando vos estás al mando. Los vecinos confían en vos porque cumplís lo que prometés y porque podés mostrar resultados concretos.",
+    color: "#E8913A",
+    recos: [
+      { t:"Sumá comunicación", d:"Tu gestión es impecable, pero si no la comunicás, los vecinos no la ven. Aprendé a mostrar lo que hacés con la misma prolijidad con que lo ejecutás." },
+      { t:"Delegá más", d:"No todo tiene que pasar por vos. Formá a otros miembros de la comisión para que puedan tomar decisiones sin consultarte cada vez." }
+    ],
+    bookRef: "Tu perfil se refleja en cómo ZeTa gestionó las luminarias LED (Cap. 7), el ProMeBa (Cap. 8) y los operativos del Consejo Vecinal (Cap. 11)."
+  },
+  C: {
+    name: "El Comunicador Comunitario",
+    icon: "📢",
+    subtitle: "Si no se comunica, no existe",
+    desc: "Tu fortaleza es hacer visible lo invisible. Sabés que un Centro Vecinal que no comunica pierde participación, confianza y apoyo. Manejás redes sociales, sabés cuándo subir 4 fotos y cuándo subir 50, entendés que cada público tiene su canal. Tu barrio sabe lo que el Centro Vecinal hace porque vos te encargás de que se entere. Y eso genera identidad, participación y confianza.",
+    color: "#4ECDC4",
+    recos: [
+      { t:"Profundizá la gestión", d:"Comunicar es fundamental, pero asegurate de que detrás de cada publicación haya una gestión real que la respalde." },
+      { t:"Formá a tu equipo en comunicación", d:"No dependas solo de vos para comunicar. Enseñale a alguien más de la comisión para que la comunicación no se frene si vos no estás." }
+    ],
+    bookRef: "Tu perfil se refleja en la experiencia de ZeTa con Jael Escalante (Cap. 6), el Social Media Day 2018, y la comunicación híbrida puerta a puerta + redes (Cap. 2)."
+  },
+  A: {
+    name: "El Articulador Territorial",
+    icon: "🤝",
+    subtitle: "Un Centro Vecinal en red puede todo",
+    desc: "Tu mayor habilidad es conectar personas e instituciones. Sabés que ningún Centro Vecinal puede solo y que las redes de confianza multiplican el impacto. Conocés a los referentes del CAPS, del comedor, de la iglesia, de la escuela. Sabés quién puede aportar qué y cuándo. Tu barrio no tiene solo un Centro Vecinal, tiene una red institucional que trabaja junta.",
+    color: "#A78BFA",
+    recos: [
+      { t:"Documentá la red", d:"Las redes que construiste dependen de los vínculos personales. Formalizalas: armá un grupo de WhatsApp con referentes, establecé reuniones periódicas, dejá registro." },
+      { t:"Incorporá tecnología", d:"Tus redes funcionan por confianza humana, lo cual es valioso. Pero sumale herramientas digitales para que la coordinación sea más ágil y no dependa solo de tu presencia." }
+    ],
+    bookRef: "Tu perfil se refleja en la Red Institucional de La Loma (Cap. 9), la articulación con el Comedor G-MA, la Iglesia Evangélica, el CAPS Favaloro, y la formalización con las estudiantes de la UNJu."
+  },
+  I: {
+    name: "El Innovador Digital",
+    icon: "🚀",
+    subtitle: "El futuro del vecinalismo es ahora",
+    desc: "Sos de los que miran para adelante. Cuando otros todavía dudan de la tecnología, vos ya estás probando herramientas nuevas, armando prompts, explorando automatizaciones. Entendés que la IA no reemplaza al dirigente sino que lo potencia. Tu visión es que el vecinalismo del siglo XXI tiene que ser eficiente, transparente y tecnológicamente preparado, sin perder la cercanía con el vecino.",
+    color: "#34D399",
+    recos: [
+      { t:"No pierdas el territorio", d:"La tecnología es un medio, no un fin. Seguí recorriendo el barrio, golpeando puertas, mirando al vecino a los ojos. Las herramientas digitales potencian eso, no lo reemplazan." },
+      { t:"Enseñá con paciencia", d:"No todos avanzan a tu ritmo. Cuando capacités a otros, recordá que vos también empezaste sin saber nada. Adaptá el lenguaje, usá ejemplos del barrio, no tecnicismos." }
+    ],
+    bookRef: "Tu perfil se refleja en el camino de ZeTa desde Cici hasta n8n (Cap. 3 y 12), la visión de agentes IA para Centros Vecinales, y el desarrollo del agente IA del Concejo Deliberante (Cap. 13)."
+  }
+};
+
+let current = 0;
+let answers = new Array(scenarios.length).fill(-1);
+
+function render() {
+  const s = scenarios[current];
+  document.getElementById('s-tag').textContent = s.tag;
+  document.getElementById('s-context').textContent = s.context;
+  document.getElementById('s-question').textContent = s.question;
+  document.getElementById('progress-label').textContent = `Escenario ${current+1} de ${scenarios.length}`;
+  const pct = Math.round((current/scenarios.length)*100);
+  document.getElementById('progress-pct').textContent = pct+'%';
+  document.getElementById('progress-fill').style.width = pct+'%';
+
+  const container = document.getElementById('options-container');
+  container.innerHTML = '';
+  s.opts.forEach((opt,i) => {
+    const div = document.createElement('div');
+    div.className = 'option' + (answers[current]===i?' selected':'');
+    div.innerHTML = `<span class="option-icon">${opt.icon}</span><span>${opt.text}</span>`;
+    div.onclick = () => select(i);
+    container.appendChild(div);
+  });
+
+  document.getElementById('btn-back').classList.toggle('hidden', current===0);
+  const btn = document.getElementById('btn-next');
+  btn.disabled = answers[current]===-1;
+  btn.textContent = current===scenarios.length-1?'Ver mi perfil →':'Siguiente →';
+
+  const card = document.getElementById('scenario-card');
+  card.style.animation='none'; card.offsetHeight; card.style.animation='slideUp 0.4s ease';
+}
+
+function select(i) {
+  answers[current]=i;
+  document.querySelectorAll('.option').forEach((el,idx)=>el.classList.toggle('selected',idx===i));
+  document.getElementById('btn-next').disabled=false;
+}
+
+function next() {
+  if(answers[current]===-1) return;
+  if(current<scenarios.length-1){ current++; render(); }
+  else showResults();
+}
+
+function prev() { if(current>0){ current--; render(); } }
+
+function showResults() {
+  // Count dimensions
+  const scores = {G:0,C:0,A:0,I:0};
+  answers.forEach((a,i) => { scores[scenarios[i].opts[a].dim] += scenarios[i].opts[a].pts; });
+
+  // Find dominant
+  let maxDim = 'G', maxVal = 0;
+  for(const d in scores){ if(scores[d]>maxVal){ maxVal=scores[d]; maxDim=d; } }
+
+  const total = Object.values(scores).reduce((a,b)=>a+b,0);
+  const profile = profiles[maxDim];
+
+  document.getElementById('quiz-section').classList.add('hidden');
+  document.getElementById('results-section').classList.remove('hidden');
+
+  document.getElementById('r-icon').textContent = profile.icon;
+  document.getElementById('r-type').textContent = profile.name;
+  document.getElementById('r-subtitle').textContent = profile.subtitle;
+  document.getElementById('r-desc').textContent = profile.desc;
+
+  // Trait bars
+  const dims = [
+    {key:'G', label:'Gestión Estratégica', color:'#E8913A'},
+    {key:'C', label:'Comunicación', color:'#4ECDC4'},
+    {key:'A', label:'Articulación Territorial', color:'#A78BFA'},
+    {key:'I', label:'Innovación Digital', color:'#34D399'}
+  ];
+  const barsDiv = document.getElementById('trait-bars');
+  barsDiv.innerHTML = '';
+  dims.forEach(d => {
+    const pct = total>0 ? Math.round((scores[d.key]/total)*100) : 0;
+    barsDiv.innerHTML += `
+      <div class="trait-bar-container">
+        <div class="trait-label"><span>${d.label}</span><span>${pct}%</span></div>
+        <div class="trait-bar"><div class="trait-fill" style="width:${pct}%;background:${d.color}"></div></div>
+      </div>`;
+  });
+
+  // Recos
+  const recosDiv = document.getElementById('r-recos');
+  recosDiv.innerHTML = profile.recos.map(r =>
+    `<div class="reco-box"><h4>${r.t}</h4><p>${r.d}</p></div>`
+  ).join('');
+
+  // Book reference
+  document.getElementById('r-bookref').innerHTML = `<strong>📖 En el libro:</strong> ${profile.bookRef}`;
+}
+
+function restart() {
+  current=0;
+  answers=new Array(scenarios.length).fill(-1);
+  document.getElementById('results-section').classList.add('hidden');
+  document.getElementById('quiz-section').classList.remove('hidden');
+  render();
+}
+
+render();
+</script>
+</body>
+</html>

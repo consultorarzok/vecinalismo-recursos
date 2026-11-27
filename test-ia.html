@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¿Qué nivel de IA tenés? | Vecinalismo en la Era Digital</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --bg-primary: #0f1923;
+    --bg-secondary: #1a2a3a;
+    --bg-card: #1e3044;
+    --orange: #E8913A;
+    --orange-glow: rgba(232, 145, 58, 0.3);
+    --cyan: #4ECDC4;
+    --cyan-glow: rgba(78, 205, 196, 0.2);
+    --white: #f0f4f8;
+    --gray: #8899aa;
+    --gradient-border: linear-gradient(135deg, #E8913A, #4ECDC4, #E8913A);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg-primary);
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .bg-grid {
+    position: fixed;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(78, 205, 196, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(78, 205, 196, 0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 30px 20px;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    margin-bottom: 40px;
+    animation: fadeInDown 0.8s ease;
+  }
+
+  .header-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--orange);
+    background: rgba(232, 145, 58, 0.1);
+    border: 1px solid rgba(232, 145, 58, 0.3);
+    padding: 6px 16px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+
+  .header h1 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 2.2rem;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .header h1 span { color: var(--cyan); }
+
+  .header p {
+    color: var(--gray);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  /* PROGRESS BAR */
+  .progress-container {
+    margin-bottom: 30px;
+    animation: fadeIn 1s ease;
+  }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 0.8rem;
+    color: var(--gray);
+  }
+
+  .progress-bar {
+    height: 6px;
+    background: var(--bg-card);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--orange), var(--cyan));
+    border-radius: 10px;
+    transition: width 0.5s ease;
+  }
+
+  /* QUESTION CARD */
+  .question-card {
+    background: var(--bg-secondary);
+    border: 1px solid rgba(78, 205, 196, 0.1);
+    border-radius: 16px;
+    padding: 32px 28px;
+    margin-bottom: 20px;
+    animation: slideUp 0.5s ease;
+  }
+
+  .question-number {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 12px;
+  }
+
+  .question-text {
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 24px;
+  }
+
+  /* OPTIONS */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    background: var(--bg-card);
+    border: 2px solid transparent;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 0.92rem;
+    line-height: 1.4;
+  }
+
+  .option:hover {
+    border-color: var(--cyan);
+    background: rgba(78, 205, 196, 0.08);
+    transform: translateX(4px);
+  }
+
+  .option.selected {
+    border-color: var(--orange);
+    background: rgba(232, 145, 58, 0.1);
+  }
+
+  .option-letter {
+    min-width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    background: rgba(78, 205, 196, 0.15);
+    color: var(--cyan);
+    transition: all 0.3s ease;
+  }
+
+  .option.selected .option-letter {
+    background: var(--orange);
+    color: var(--bg-primary);
+  }
+
+  /* NAVIGATION */
+  .nav-buttons {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .btn {
+    padding: 12px 28px;
+    border-radius: 10px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: none;
+  }
+
+  .btn-back {
+    background: transparent;
+    border: 1px solid var(--gray);
+    color: var(--gray);
+  }
+
+  .btn-back:hover { border-color: var(--white); color: var(--white); }
+
+  .btn-next {
+    background: linear-gradient(135deg, var(--orange), #d47a28);
+    color: var(--bg-primary);
+    margin-left: auto;
+  }
+
+  .btn-next:hover { transform: translateY(-2px); box-shadow: 0 6px 20px var(--orange-glow); }
+
+  .btn-next:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  /* RESULTS */
+  .results-card {
+    text-align: center;
+    animation: fadeInUp 0.8s ease;
+  }
+
+  .result-icon {
+    width: 90px;
+    height: 90px;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    border: 3px solid var(--cyan);
+    background: rgba(78, 205, 196, 0.1);
+    animation: pulse 2s infinite;
+  }
+
+  .result-level {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  .result-score {
+    color: var(--orange);
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 20px;
+  }
+
+  .result-description {
+    color: var(--gray);
+    font-size: 0.95rem;
+    line-height: 1.7;
+    margin-bottom: 28px;
+    text-align: left;
+  }
+
+  .result-tips {
+    background: var(--bg-card);
+    border-radius: 12px;
+    padding: 24px;
+    text-align: left;
+    margin-bottom: 24px;
+    border-left: 4px solid var(--cyan);
+  }
+
+  .result-tips h3 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--cyan);
+    margin-bottom: 12px;
+  }
+
+  .result-tips ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .result-tips li {
+    padding: 6px 0;
+    font-size: 0.9rem;
+    color: var(--gray);
+    line-height: 1.5;
+  }
+
+  .result-tips li::before {
+    content: '→ ';
+    color: var(--orange);
+    font-weight: 700;
+  }
+
+  .btn-restart {
+    background: transparent;
+    border: 2px solid var(--cyan);
+    color: var(--cyan);
+    padding: 12px 32px;
+    border-radius: 10px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .btn-restart:hover {
+    background: var(--cyan);
+    color: var(--bg-primary);
+  }
+
+  .footer {
+    text-align: center;
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(78, 205, 196, 0.1);
+    color: var(--gray);
+    font-size: 0.75rem;
+  }
+
+  .footer span { color: var(--orange); font-weight: 600; }
+
+  .hidden { display: none; }
+
+  @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 var(--cyan-glow); } 50% { box-shadow: 0 0 20px 8px var(--cyan-glow); } }
+
+  @media (max-width: 600px) {
+    .header h1 { font-size: 1.7rem; }
+    .question-card { padding: 24px 20px; }
+    .option { font-size: 0.85rem; padding: 12px 14px; }
+  }
+</style>
+</head>
+<body>
+<nav style="position:relative;z-index:5;text-align:center;padding:14px 16px 0"><a href="index.html" style="display:inline-block;color:#4ECDC4;border:1px solid #4ECDC4;font:700 14px system-ui,sans-serif;padding:10px 18px;border-radius:999px;text-decoration:none">Volver a los recursos</a></nav>
+<div class="bg-grid"></div>
+<div class="container">
+
+  <div class="header">
+    <div class="header-tag">Vecinalismo en la Era Digital</div>
+    <h1>¿Qué nivel de <span>IA</span> tenés?</h1>
+    <p>Respondé 12 preguntas y descubrí tu perfil tecnológico como dirigente comunitario.</p>
+  </div>
+
+  <div id="quiz-section">
+    <div class="progress-container">
+      <div class="progress-info">
+        <span id="progress-label">Pregunta 1 de 12</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <div class="question-card" id="question-card">
+      <div class="question-number" id="q-number">PREGUNTA 01</div>
+      <div class="question-text" id="q-text"></div>
+      <div class="options" id="options-container"></div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-back hidden" id="btn-back" onclick="prevQuestion()">← Anterior</button>
+      <button class="btn btn-next" id="btn-next" onclick="nextQuestion()" disabled>Siguiente →</button>
+    </div>
+  </div>
+
+  <div id="results-section" class="results-card hidden">
+    <div class="question-card">
+      <div class="result-icon" id="result-icon"></div>
+      <div class="result-level" id="result-level"></div>
+      <div class="result-score" id="result-score"></div>
+      <div class="result-description" id="result-desc"></div>
+      <div class="result-tips" id="result-tips"></div>
+      <button class="btn-restart" onclick="restart()">Volver a empezar</button>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Vecinalismo en la Era Digital</span> · Gonzalo "ZeTa" Centeno · 2026
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "¿Usás alguna Inteligencia Artificial en tu vida diaria?",
+    opts: [
+      { text: "No, nunca usé ninguna", pts: 0 },
+      { text: "Escuché hablar pero no probé", pts: 1 },
+      { text: "Sí, uso ChatGPT u otra de vez en cuando", pts: 2 },
+      { text: "Sí, uso varias IAs todos los días para trabajar", pts: 3 }
+    ]
+  },
+  {
+    q: "¿Sabés qué es un prompt?",
+    opts: [
+      { text: "No tengo idea", pts: 0 },
+      { text: "Creo que es algo que le escribís a la IA", pts: 1 },
+      { text: "Sí, es la instrucción que le doy a la IA para que me responda", pts: 2 },
+      { text: "Sí, y conozco la estructura: Rol, Contexto, Objetivo e Instrucciones", pts: 3 }
+    ]
+  },
+  {
+    q: "Si necesitás armar una nota formal para el municipio, ¿cómo la hacés?",
+    opts: [
+      { text: "La escribo a mano o busco un modelo en internet", pts: 0 },
+      { text: "Le pido a alguien que me ayude", pts: 1 },
+      { text: "Le pido a una IA que me haga un borrador y lo ajusto", pts: 2 },
+      { text: "Tengo un proyecto en ChatGPT/Claude con instrucciones específicas para notas", pts: 3 }
+    ]
+  },
+  {
+    q: "¿Conocés la diferencia entre ChatGPT, Claude, Gemini y Perplexity?",
+    opts: [
+      { text: "No conozco ninguna de esas herramientas", pts: 0 },
+      { text: "Escuché de ChatGPT pero no sé las diferencias", pts: 1 },
+      { text: "Usé una o dos y sé que son distintas", pts: 2 },
+      { text: "Sí, uso cada una para cosas diferentes según su fortaleza", pts: 3 }
+    ]
+  },
+  {
+    q: "¿Usás herramientas digitales para comunicar desde tu Centro Vecinal?",
+    opts: [
+      { text: "Solo WhatsApp o llamadas", pts: 0 },
+      { text: "Tengo Facebook pero publico poco", pts: 1 },
+      { text: "Uso Facebook, Instagram y WhatsApp con cierta regularidad", pts: 2 },
+      { text: "Tengo una estrategia de comunicación con contenido planificado", pts: 3 }
+    ]
+  },
+  {
+    q: "¿Alguna vez subiste un documento (PDF, estatuto, ordenanza) a una IA para que te lo explique?",
+    opts: [
+      { text: "No sabía que se podía hacer eso", pts: 0 },
+      { text: "Escuché que se puede pero nunca lo hice", pts: 1 },
+      { text: "Sí, lo hice alguna vez", pts: 2 },
+      { text: "Lo hago seguido, subo documentos y le hago preguntas puntuales", pts: 3 }
+    ]
+  },
+  {
+    q: "¿Usás Google Drive, Sheets o Forms para organizar información del barrio?",
+    opts: [
+      { text: "No uso ninguna de esas herramientas", pts: 0 },
+      { text: "Tengo cuenta de Google pero no uso Drive ni Sheets", pts: 1 },
+      { text: "Uso algunas para guardar archivos o hacer encuestas", pts: 2 },
+      { text: "Tengo planillas, formularios y carpetas organizadas para la gestión", pts: 3 }
+    ]
+  },
+  {
+    q: "¿Sabés qué es Canva y para qué sirve?",
+    opts: [
+      { text: "No lo conozco", pts: 0 },
+      { text: "Escuché el nombre pero nunca lo usé", pts: 1 },
+      { text: "Lo uso para hacer flyers o placas para redes", pts: 2 },
+      { text: "Lo uso con plantillas propias, colores institucionales y contenido planificado", pts: 3 }
+    ]
+  },
+  {
+    q: "¿Alguna vez usaste IA para armar un proyecto comunitario completo?",
+    opts: [
+      { text: "Nunca", pts: 0 },
+      { text: "No, pero me gustaría aprender", pts: 1 },
+      { text: "Sí, le pedí ayuda a la IA para algún proyecto", pts: 2 },
+      { text: "Sí, armé proyectos con fundamentación, objetivos, cronograma y presupuesto usando IA", pts: 3 }
+    ]
+  },
+  {
+    q: "¿Sabés qué es un agente de IA o una automatización?",
+    opts: [
+      { text: "No tengo idea", pts: 0 },
+      { text: "Escuché algo pero no entiendo bien qué es", pts: 1 },
+      { text: "Sé que es un sistema que trabaja solo respondiendo mensajes o haciendo tareas", pts: 2 },
+      { text: "Conozco herramientas como n8n o Make y sé cómo funcionan los flujos automatizados", pts: 3 }
+    ]
+  },
+  {
+    q: "¿Cómo te sentís con la tecnología en general?",
+    opts: [
+      { text: "Me cuesta mucho, prefiero lo presencial y el papel", pts: 0 },
+      { text: "Me defiendo pero necesito ayuda seguido", pts: 1 },
+      { text: "Me manejo bien y me gusta aprender cosas nuevas", pts: 2 },
+      { text: "Me apasiona, siempre estoy probando herramientas y enseñando a otros", pts: 3 }
+    ]
+  },
+  {
+    q: "Si te dijera que podés tener un asistente virtual que atienda consultas de vecinos las 24 horas por WhatsApp, ¿qué pensarías?",
+    opts: [
+      { text: "Que eso es ciencia ficción, no es para un Centro Vecinal", pts: 0 },
+      { text: "Suena interesante pero muy complicado", pts: 1 },
+      { text: "Me gustaría saber cómo se hace, creo que es posible", pts: 2 },
+      { text: "Sé que es posible, conozco las herramientas y me gustaría implementarlo", pts: 3 }
+    ]
+  }
+];
+
+const levels = [
+  {
+    name: "Nivel Principiante",
+    icon: "🌱",
+    min: 0, max: 9,
+    desc: "Estás dando tus primeros pasos en el mundo digital. No te preocupes, todos empezamos así. Lo importante es que estás acá, con ganas de aprender. Tu experiencia territorial y tu conocimiento del barrio son tu mayor fortaleza, ahora solo falta sumarle herramientas digitales.",
+    tips: [
+      "Empezá por ChatGPT: abrilo desde el navegador del celular y pedile cosas simples",
+      "Probá pedirle que te redacte una nota formal para el municipio",
+      "Mirá tutoriales en YouTube sobre 'cómo usar ChatGPT para principiantes'",
+      "Leé los capítulos 3 y 4 del libro para entender qué es la IA y cómo usarla",
+      "No tengas miedo a equivocarte: la IA no juzga y podés intentar todas las veces que quieras"
+    ]
+  },
+  {
+    name: "Nivel Intermedio",
+    icon: "⚡",
+    min: 10, max: 21,
+    desc: "Ya tenés una base. Conocés algunas herramientas, las usás de vez en cuando y entendés que la tecnología puede ayudarte. Ahora el desafío es pasar de usarlas esporádicamente a integrarlas en tu gestión diaria. Estás en el punto justo para dar un salto de calidad.",
+    tips: [
+      "Aprendé a armar prompts con estructura: Rol + Contexto + Objetivo + Instrucciones",
+      "Probá subir el estatuto de tu Centro Vecinal a Claude o ChatGPT y hacele preguntas",
+      "Empezá a usar Google Forms para encuestas vecinales y Google Sheets para registros",
+      "Combiná IAs: usá Perplexity para investigar y ChatGPT para redactar",
+      "Leé el capítulo 12 del libro para conocer qué son los agentes de IA"
+    ]
+  },
+  {
+    name: "Nivel Avanzado",
+    icon: "🚀",
+    min: 22, max: 36,
+    desc: "Sos un vecinalista digital. Manejás las herramientas con soltura, sabés combinar IAs, entendés el potencial de la automatización y probablemente ya estás enseñando a otros. Tu desafío ahora es liderar la transformación digital en tu territorio y ayudar a que otros den el mismo salto.",
+    tips: [
+      "Explorá n8n o Make para crear tu primer flujo automatizado",
+      "Pensá en un agente de IA para tu Centro Vecinal: reclamos, consultas o cuotas",
+      "Capacitá a otros dirigentes en lo que sabés, compartir conocimiento fortalece la red",
+      "Contactate con universidades o instituciones para proponer programas de formación digital",
+      "Seguí formándote: la IA avanza cada semana y siempre hay algo nuevo para aprender"
+    ]
+  }
+];
+
+let current = 0;
+let answers = new Array(questions.length).fill(-1);
+
+function renderQuestion() {
+  const q = questions[current];
+  document.getElementById('q-number').textContent = `PREGUNTA ${String(current + 1).padStart(2, '0')}`;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('progress-label').textContent = `Pregunta ${current + 1} de ${questions.length}`;
+  const pct = Math.round((current / questions.length) * 100);
+  document.getElementById('progress-pct').textContent = pct + '%';
+  document.getElementById('progress-fill').style.width = pct + '%';
+
+  const container = document.getElementById('options-container');
+  container.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+  q.opts.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option' + (answers[current] === i ? ' selected' : '');
+    div.innerHTML = `<div class="option-letter">${letters[i]}</div><span>${opt.text}</span>`;
+    div.onclick = () => selectOption(i);
+    container.appendChild(div);
+  });
+
+  document.getElementById('btn-back').classList.toggle('hidden', current === 0);
+  const btnNext = document.getElementById('btn-next');
+  btnNext.disabled = answers[current] === -1;
+  btnNext.textContent = current === questions.length - 1 ? 'Ver resultado →' : 'Siguiente →';
+
+  // Re-trigger animation
+  const card = document.getElementById('question-card');
+  card.style.animation = 'none';
+  card.offsetHeight;
+  card.style.animation = 'slideUp 0.4s ease';
+}
+
+function selectOption(i) {
+  answers[current] = i;
+  document.querySelectorAll('.option').forEach((el, idx) => {
+    el.classList.toggle('selected', idx === i);
+  });
+  document.getElementById('btn-next').disabled = false;
+}
+
+function nextQuestion() {
+  if (answers[current] === -1) return;
+  if (current < questions.length - 1) {
+    current++;
+    renderQuestion();
+  } else {
+    showResults();
+  }
+}
+
+function prevQuestion() {
+  if (current > 0) {
+    current--;
+    renderQuestion();
+  }
+}
+
+function showResults() {
+  let total = 0;
+  answers.forEach((a, i) => { total += questions[i].opts[a].pts; });
+
+  let level = levels[0];
+  for (const l of levels) {
+    if (total >= l.min && total <= l.max) { level = l; break; }
+  }
+
+  document.getElementById('quiz-section').classList.add('hidden');
+  const res = document.getElementById('results-section');
+  res.classList.remove('hidden');
+
+  document.getElementById('result-icon').textContent = level.icon;
+  document.getElementById('result-level').innerHTML = level.name;
+  document.getElementById('result-score').textContent = `${total} de 36 puntos`;
+  document.getElementById('result-desc').textContent = level.desc;
+
+  const tipsDiv = document.getElementById('result-tips');
+  tipsDiv.innerHTML = `<h3>Próximos pasos recomendados</h3><ul>${level.tips.map(t => `<li>${t}</li>`).join('')}</ul>`;
+}
+
+function restart() {
+  current = 0;
+  answers = new Array(questions.length).fill(-1);
+  document.getElementById('results-section').classList.add('hidden');
+  document.getElementById('quiz-section').classList.remove('hidden');
+  renderQuestion();
+}
+
+renderQuestion();
+</script>
+</body>
+</html>

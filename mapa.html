@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tu Primer Mapa Barrial | Vecinalismo en la Era Digital</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+
+  :root{
+    --bg-primary:#0f1923;--bg-secondary:#1a2a3a;--bg-card:#1e3044;
+    --orange:#E8913A;--orange-glow:rgba(232,145,58,0.3);
+    --cyan:#4ECDC4;--cyan-glow:rgba(78,205,196,0.2);
+    --white:#f0f4f8;--gray:#8899aa;--green:#34D399;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg-primary);color:var(--white);min-height:100vh;}
+  .bg-grid{position:fixed;inset:0;background-image:linear-gradient(rgba(78,205,196,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(78,205,196,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+  .container{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:30px 20px;}
+
+  .header{text-align:center;margin-bottom:32px;animation:fadeInDown 0.8s ease;}
+  .header-tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--orange);background:rgba(232,145,58,0.1);border:1px solid rgba(232,145,58,0.3);padding:6px 16px;border-radius:20px;margin-bottom:20px;}
+  .header h1{font-family:'Outfit',sans-serif;font-size:2rem;font-weight:800;line-height:1.2;margin-bottom:8px;}
+  .header h1 span{color:var(--cyan);}
+  .header p{color:var(--gray);font-size:0.92rem;line-height:1.5;}
+
+  /* PROGRESS */
+  .progress-bar{display:flex;gap:6px;margin-bottom:28px;}
+  .prog-step{flex:1;height:5px;border-radius:4px;background:var(--bg-card);transition:background 0.4s ease;cursor:pointer;}
+  .prog-step.done{background:var(--green);}
+  .prog-step.active{background:linear-gradient(90deg,var(--orange),var(--cyan));}
+
+  /* STEP CARD */
+  .step-card{background:var(--bg-secondary);border:1px solid rgba(78,205,196,0.1);border-radius:16px;padding:28px 24px;margin-bottom:20px;animation:slideUp 0.5s ease;}
+
+  .step-badge{display:inline-flex;align-items:center;gap:8px;padding:5px 14px;background:rgba(232,145,58,0.1);border:1px solid rgba(232,145,58,0.3);border-radius:20px;font-size:0.78rem;font-weight:700;color:var(--orange);margin-bottom:14px;}
+  .step-badge .step-num{background:var(--orange);color:var(--bg-primary);width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.7rem;}
+
+  .step-title{font-family:'Outfit',sans-serif;font-size:1.2rem;font-weight:700;margin-bottom:8px;}
+  .step-desc{font-size:0.9rem;color:var(--gray);line-height:1.7;margin-bottom:16px;}
+  .step-desc strong{color:var(--white);font-weight:600;}
+  .step-desc a{color:var(--cyan);text-decoration:none;font-weight:600;}
+  .step-desc a:hover{text-decoration:underline;}
+
+  .tip-box{background:var(--bg-card);border-radius:10px;padding:14px 16px;border-left:3px solid var(--cyan);margin-bottom:16px;}
+  .tip-box .tip-label{font-size:0.75rem;font-weight:700;color:var(--cyan);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;}
+  .tip-box p{font-size:0.85rem;color:var(--gray);line-height:1.5;}
+
+  .example-box{background:var(--bg-card);border-radius:10px;padding:14px 16px;border-left:3px solid var(--orange);margin-bottom:16px;}
+  .example-box .ex-label{font-size:0.75rem;font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;}
+  .example-box p{font-size:0.85rem;color:var(--gray);line-height:1.5;}
+
+  /* WHAT TO MAP */
+  .map-items{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0;}
+  .map-item{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--bg-card);border-radius:10px;font-size:0.82rem;}
+  .map-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+
+  /* CHECKLIST */
+  .check-done{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--bg-card);border:2px solid transparent;border-radius:10px;cursor:pointer;transition:all 0.3s;margin-top:12px;}
+  .check-done:hover{border-color:var(--cyan);}
+  .check-done.completed{border-color:var(--green);background:rgba(52,211,153,0.08);}
+  .check-box{width:24px;height:24px;border:2px solid var(--gray);border-radius:6px;display:flex;align-items:center;justify-content:center;transition:all 0.3s;font-size:0.8rem;flex-shrink:0;}
+  .check-done.completed .check-box{background:var(--green);border-color:var(--green);color:var(--bg-primary);}
+  .check-done span{font-size:0.88rem;font-weight:500;}
+
+  /* NAV */
+  .nav-buttons{display:flex;justify-content:space-between;gap:12px;}
+  .btn{padding:12px 28px;border-radius:10px;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer;transition:all 0.3s ease;border:none;}
+  .btn-back{background:transparent;border:1px solid var(--gray);color:var(--gray);}
+  .btn-back:hover{border-color:var(--white);color:var(--white);}
+  .btn-next{background:linear-gradient(135deg,var(--orange),#d47a28);color:var(--bg-primary);margin-left:auto;}
+  .btn-next:hover{transform:translateY(-2px);box-shadow:0 6px 20px var(--orange-glow);}
+
+  /* FINAL */
+  .final-card{text-align:center;}
+  .final-icon{font-size:3rem;margin-bottom:12px;}
+  .final-title{font-family:'Outfit',sans-serif;font-size:1.5rem;font-weight:800;margin-bottom:8px;}
+  .final-desc{color:var(--gray);font-size:0.92rem;line-height:1.6;margin-bottom:20px;text-align:left;}
+  .btn-restart{display:inline-block;background:transparent;border:2px solid var(--cyan);color:var(--cyan);padding:10px 28px;border-radius:10px;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.88rem;font-weight:600;cursor:pointer;transition:all 0.3s;}
+  .btn-restart:hover{background:var(--cyan);color:var(--bg-primary);}
+
+  .footer{text-align:center;margin-top:40px;padding-top:20px;border-top:1px solid rgba(78,205,196,0.1);color:var(--gray);font-size:0.75rem;}
+  .footer span{color:var(--orange);font-weight:600;}
+
+  .hidden{display:none;}
+  @keyframes fadeInDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+  @media(max-width:500px){.header h1{font-size:1.6rem;}.map-items{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<nav style="position:relative;z-index:5;text-align:center;padding:14px 16px 0"><a href="index.html" style="display:inline-block;color:#4ECDC4;border:1px solid #4ECDC4;font:700 14px system-ui,sans-serif;padding:10px 18px;border-radius:999px;text-decoration:none">Volver a los recursos</a></nav>
+<div class="bg-grid"></div>
+<div class="container">
+
+  <div class="header">
+    <div class="header-tag">Vecinalismo en la Era Digital</div>
+    <h1>Tu primer <span>Mapa Barrial</span> en Google My Maps</h1>
+    <p>Guía paso a paso para crear un mapa digital de tu barrio y usarlo como herramienta de gestión.</p>
+  </div>
+
+  <div class="progress-bar" id="progress-bar"></div>
+  <div id="steps-container"></div>
+
+  <div class="footer">
+    <span>Vecinalismo en la Era Digital</span> · Gonzalo "ZeTa" Centeno · 2026
+  </div>
+</div>
+
+<script>
+const steps = [
+  {
+    title: "Creá tu cuenta de Google",
+    desc: `Si ya tenés una cuenta de Gmail, ya estás listo. Si no, creá una cuenta gratuita en <a href="https://accounts.google.com" target="_blank">accounts.google.com</a>. Usá un nombre que identifique al Centro Vecinal, por ejemplo: <strong>centrovecinalXX@gmail.com</strong>. Esta cuenta te va a servir para Google Maps, Drive, Sheets, Forms y Calendar.`,
+    tip: "Creá una cuenta institucional del Centro Vecinal, separada de tu cuenta personal. Así toda la comisión puede acceder.",
+    example: null
+  },
+  {
+    title: "Ingresá a Google My Maps",
+    desc: `Abrí el navegador y entrá a <a href="https://www.google.com/maps/d/" target="_blank">google.com/maps/d</a>. Vas a ver la opción <strong>"Crear un nuevo mapa"</strong>. Hacé clic ahí. Se te va a abrir un mapa en blanco, listo para personalizar. Arriba a la izquierda vas a ver el título del mapa, que por defecto dice "Mapa sin título". Hacé clic ahí y ponele nombre.`,
+    tip: null,
+    example: "Nombre sugerido: \"Mapa del Barrio La Loma — Centro Vecinal\". Que sea claro para cualquiera que lo vea."
+  },
+  {
+    title: "Ubicá tu barrio en el mapa",
+    desc: `Usá el buscador de la parte superior para escribir el nombre de tu barrio o una dirección de referencia. El mapa se va a centrar en esa zona. Después podés hacer zoom con el <strong>+</strong> y <strong>-</strong> hasta ver las manzanas de tu barrio con claridad. También podés cambiar la vista a <strong>"Satélite"</strong> para ver las casas y terrenos reales.`,
+    tip: "La vista satélite es muy útil para identificar terrenos baldíos, espacios verdes y zonas sin construir que no se ven en el mapa normal.",
+    example: null
+  },
+  {
+    title: "Creá capas para organizar la información",
+    desc: `Las capas son como carpetas dentro del mapa. Cada capa agrupa un tipo de información diferente. Hacé clic en <strong>"Agregar capa"</strong> en el panel izquierdo y ponele nombre. Creá una capa para cada categoría que necesites mapear.`,
+    tip: null,
+    example: "Capas sugeridas: \"Instituciones\" (escuelas, CAPS, iglesias), \"Alumbrado\" (postes, zonas oscuras), \"Necesidades\" (calles rotas, baldíos, basurales), \"Servicios\" (paradas de colectivo, contenedores)."
+  },
+  {
+    title: "Agregá marcadores",
+    desc: `Seleccioná la capa donde querés agregar un punto. Hacé clic en el ícono de <strong>marcador</strong> (el pin) en la barra de herramientas debajo del buscador. Después hacé clic en el punto exacto del mapa donde querés colocarlo. Se te abre una ventana donde podés ponerle <strong>nombre</strong> y <strong>descripción</strong>. También podés cambiar el color y el ícono del marcador para diferenciar categorías.`,
+    tip: "Usá colores distintos para cada tipo de marcador: rojo para necesidades urgentes, verde para espacios verdes, azul para instituciones, amarillo para servicios.",
+    example: "Ejemplo de marcador: Nombre: \"CAPS Dr. René Favaloro\". Descripción: \"Centro de salud del barrio. Horario: lunes a viernes 8 a 16 hs. Contacto: Lic. Noemí Prieto\"."
+  },
+  {
+    title: "Trazá líneas y áreas",
+    desc: `Además de puntos, podés dibujar <strong>líneas</strong> para marcar recorridos (por ejemplo, el recorrido del camión de basura o la ruta de los Reyes Magos) y <strong>áreas</strong> para delimitar zonas (por ejemplo, la zona que cubre tu Centro Vecinal o un sector inundable). Estas herramientas están en la misma barra donde encontraste el marcador.`,
+    tip: null,
+    example: "ZeTa usó líneas para coordinar el recorrido de los Reyes Magos en los 6 distritos de San Salvador de Jujuy. Cada distrito tenía un color diferente."
+  },
+  {
+    title: "Compartí tu mapa",
+    desc: `Hacé clic en <strong>"Compartir"</strong> en el panel izquierdo. Podés compartirlo de varias formas: con <strong>un link</strong> para que cualquiera lo vea, invitando por <strong>email</strong> a miembros de la comisión para que lo editen, o <strong>embebiéndolo</strong> en una web o página de Facebook. También podés <strong>imprimirlo</strong> para llevar a reuniones o asambleas.`,
+    tip: "Compartí el link del mapa en el grupo de WhatsApp de la comisión. Así todos pueden consultarlo desde el celular cuando están en el territorio.",
+    example: null
+  },
+  {
+    title: "¿Qué mapear en tu barrio?",
+    desc: `Ahora que sabés cómo funciona la herramienta, estas son las cosas más útiles que podés incluir en tu mapa barrial:`,
+    tip: "No intentes mapear todo de una vez. Empezá con lo más urgente (alumbrado, seguridad) y andá sumando capas con el tiempo. El mapa es un documento vivo que se actualiza.",
+    example: null,
+    mapItems: [
+      { color:'#4ECDC4', text:'Instituciones: escuelas, CAPS, iglesias, clubes' },
+      { color:'#E8913A', text:'Alumbrado: postes, zonas oscuras, LED vs incandescente' },
+      { color:'#F87171', text:'Necesidades: calles rotas, baldíos, basurales' },
+      { color:'#60A5FA', text:'Servicios: paradas de colectivo, contenedores' },
+      { color:'#34D399', text:'Espacios verdes: plazas, canchas, parques' },
+      { color:'#FCD34D', text:'Zonas de riesgo: inundables, inseguras' },
+      { color:'#A78BFA', text:'Comercios aliados: donde pegás carteles' },
+      { color:'#F472B6', text:'Obras en curso: ProMeBa, cloacas, asfalto' },
+    ]
+  }
+];
+
+let current = 0;
+let completed = new Array(steps.length).fill(false);
+
+function render() {
+  // Progress
+  const bar = document.getElementById('progress-bar');
+  bar.innerHTML = '';
+  steps.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'prog-step' + (completed[i] ? ' done' : '') + (i === current ? ' active' : '');
+    dot.onclick = () => { current = i; render(); };
+    bar.appendChild(dot);
+  });
+
+  const s = steps[current];
+  const container = document.getElementById('steps-container');
+
+  let html = `<div class="step-card" id="step-card">
+    <div class="step-badge"><div class="step-num">${current + 1}</div>PASO ${current + 1} DE ${steps.length}</div>
+    <div class="step-title">${s.title}</div>
+    <div class="step-desc">${s.desc}</div>`;
+
+  if (s.tip) {
+    html += `<div class="tip-box"><div class="tip-label">💡 Consejo</div><p>${s.tip}</p></div>`;
+  }
+
+  if (s.example) {
+    html += `<div class="example-box"><div class="ex-label">📌 Ejemplo</div><p>${s.example}</p></div>`;
+  }
+
+  if (s.mapItems) {
+    html += `<div class="map-items">${s.mapItems.map(m =>
+      `<div class="map-item"><div class="map-dot" style="background:${m.color}"></div>${m.text}</div>`
+    ).join('')}</div>`;
+  }
+
+  html += `<div class="check-done ${completed[current]?'completed':''}" onclick="toggleComplete()">
+    <div class="check-box">✓</div>
+    <span>${completed[current] ? '¡Paso completado!' : 'Marcar como completado'}</span>
+  </div>`;
+
+  html += `</div>`;
+
+  // Nav
+  if (current < steps.length - 1 || completed.every(Boolean)) {
+    html += `<div class="nav-buttons">`;
+    if (current > 0) html += `<button class="btn btn-back" onclick="go(-1)">← Anterior</button>`;
+    else html += `<div></div>`;
+
+    if (completed.every(Boolean)) {
+      html += `<button class="btn btn-next" onclick="showFinal()">Ver resumen final →</button>`;
+    } else if (current < steps.length - 1) {
+      html += `<button class="btn btn-next" onclick="go(1)">Siguiente →</button>`;
+    }
+    html += `</div>`;
+  } else {
+    html += `<div class="nav-buttons">`;
+    if (current > 0) html += `<button class="btn btn-back" onclick="go(-1)">← Anterior</button>`;
+    html += `</div>`;
+  }
+
+  container.innerHTML = html;
+
+  const card = document.getElementById('step-card');
+  if (card) { card.style.animation = 'none'; card.offsetHeight; card.style.animation = 'slideUp 0.4s ease'; }
+}
+
+function go(dir) { current = Math.max(0, Math.min(steps.length - 1, current + dir)); render(); }
+
+function toggleComplete() {
+  completed[current] = !completed[current];
+  render();
+}
+
+function showFinal() {
+  const container = document.getElementById('steps-container');
+  container.innerHTML = `
+    <div class="step-card final-card" style="animation:slideUp 0.6s ease;">
+      <div class="final-icon">🗺️</div>
+      <div class="final-title">¡Tu mapa barrial está listo!</div>
+      <div class="final-desc">
+        Completaste todos los pasos para crear tu primer mapa digital en Google My Maps. Ahora tenés una herramienta poderosa para gestionar tu barrio con más precisión.
+
+        Recordá lo que le enseñó Blanquita Ontiveros a ZeTa: "Es mejor trabajar con un mapa. La nota describe, el mapa muestra. Y cuando mostrás, convencés más rápido."
+
+        Tu mapa es un documento vivo. Actualizalo con cada gestión, cada obra, cada cambio. Compartilo con tu comisión, llevalo a las reuniones con el municipio, usalo para planificar campañas y operativos.
+
+        Porque un barrio que se conoce a sí mismo tiene más fuerza para transformarse.
+      </div>
+      <a href="https://www.google.com/maps/d/" target="_blank" class="btn-restart" style="text-decoration:none;">Abrir Google My Maps →</a>
+      <br><br>
+      <button class="btn-restart" onclick="restart()">Volver a la guía</button>
+    </div>`;
+
+  // Update progress bar
+  const bar = document.getElementById('progress-bar');
+  bar.innerHTML = '';
+  steps.forEach(() => {
+    const dot = document.createElement('div');
+    dot.className = 'prog-step done';
+    bar.appendChild(dot);
+  });
+}
+
+function restart() {
+  current = 0;
+  completed = new Array(steps.length).fill(false);
+  render();
+}
+
+render();
+</script>
+</body>
+</html>

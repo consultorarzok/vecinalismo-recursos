@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checklist del Centro Vecinal Digital | Vecinalismo en la Era Digital</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --bg-primary:#0f1923; --bg-secondary:#1a2a3a; --bg-card:#1e3044;
+    --orange:#E8913A; --orange-glow:rgba(232,145,58,0.3);
+    --cyan:#4ECDC4; --cyan-glow:rgba(78,205,196,0.2);
+    --white:#f0f4f8; --gray:#8899aa;
+    --green:#34D399; --yellow:#FCD34D; --red:#F87171;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg-primary);color:var(--white);min-height:100vh;}
+  .bg-grid{position:fixed;inset:0;background-image:linear-gradient(rgba(78,205,196,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(78,205,196,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+  .container{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:30px 20px;}
+
+  .header{text-align:center;margin-bottom:32px;animation:fadeInDown 0.8s ease;}
+  .header-tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--orange);background:rgba(232,145,58,0.1);border:1px solid rgba(232,145,58,0.3);padding:6px 16px;border-radius:20px;margin-bottom:20px;}
+  .header h1{font-family:'Outfit',sans-serif;font-size:2rem;font-weight:800;line-height:1.2;margin-bottom:8px;}
+  .header h1 span{color:var(--cyan);}
+  .header p{color:var(--gray);font-size:0.92rem;line-height:1.5;}
+
+  /* SCORE RING */
+  .score-section{text-align:center;margin-bottom:28px;animation:fadeIn 1s ease;}
+  .score-ring{position:relative;width:140px;height:140px;margin:0 auto 12px;}
+  .score-ring svg{transform:rotate(-90deg);}
+  .score-ring .bg-circle{fill:none;stroke:var(--bg-card);stroke-width:10;}
+  .score-ring .fg-circle{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 0.8s ease,stroke 0.5s ease;}
+  .score-value{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .score-pct{font-family:'Outfit',sans-serif;font-size:2.2rem;font-weight:800;}
+  .score-label{font-size:0.75rem;color:var(--gray);font-weight:500;}
+  .score-level{font-family:'Outfit',sans-serif;font-size:1rem;font-weight:700;margin-top:4px;}
+
+  /* CATEGORIES */
+  .cat-section{margin-bottom:16px;}
+  .cat-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--bg-secondary);border:1px solid rgba(78,205,196,0.1);border-radius:12px;cursor:pointer;transition:all 0.3s ease;margin-bottom:2px;}
+  .cat-header:hover{background:var(--bg-card);}
+  .cat-header-left{display:flex;align-items:center;gap:10px;}
+  .cat-icon{font-size:1.3rem;}
+  .cat-name{font-weight:600;font-size:0.92rem;}
+  .cat-progress{font-size:0.8rem;color:var(--gray);font-weight:500;}
+  .cat-arrow{color:var(--gray);transition:transform 0.3s ease;font-size:0.8rem;}
+  .cat-header.open .cat-arrow{transform:rotate(180deg);}
+
+  .cat-items{overflow:hidden;max-height:0;transition:max-height 0.4s ease;padding:0 4px;}
+  .cat-items.open{max-height:800px;}
+
+  /* CHECKLIST ITEMS */
+  .check-item{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:10px;cursor:pointer;transition:all 0.2s ease;margin:4px 0;}
+  .check-item:hover{background:rgba(78,205,196,0.05);}
+
+  .checkbox{min-width:24px;height:24px;border:2px solid var(--gray);border-radius:6px;display:flex;align-items:center;justify-content:center;transition:all 0.3s ease;font-size:0.8rem;margin-top:1px;}
+  .check-item.checked .checkbox{background:var(--cyan);border-color:var(--cyan);color:var(--bg-primary);}
+
+  .check-content{flex:1;}
+  .check-label{font-size:0.88rem;font-weight:500;line-height:1.4;transition:color 0.3s;}
+  .check-item.checked .check-label{color:var(--cyan);}
+  .check-hint{font-size:0.78rem;color:var(--gray);margin-top:2px;line-height:1.4;}
+
+  /* RESULT */
+  .result-card{background:var(--bg-secondary);border:1px solid rgba(78,205,196,0.1);border-radius:16px;padding:24px;margin-top:20px;animation:slideUp 0.5s ease;}
+  .result-card .card-label{font-family:'Outfit',sans-serif;font-size:0.75rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);margin-bottom:12px;}
+  .reco-item{background:var(--bg-card);border-radius:10px;padding:14px;margin-bottom:8px;border-left:3px solid var(--orange);}
+  .reco-item h4{font-size:0.85rem;font-weight:700;color:var(--orange);margin-bottom:3px;}
+  .reco-item p{font-size:0.82rem;color:var(--gray);line-height:1.5;}
+
+  .footer{text-align:center;margin-top:40px;padding-top:20px;border-top:1px solid rgba(78,205,196,0.1);color:var(--gray);font-size:0.75rem;}
+  .footer span{color:var(--orange);font-weight:600;}
+
+  @keyframes fadeInDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  @keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+  @media(max-width:500px){.header h1{font-size:1.6rem;}.score-ring{width:120px;height:120px;}.score-pct{font-size:1.8rem;}}
+</style>
+</head>
+<body>
+<nav style="position:relative;z-index:5;text-align:center;padding:14px 16px 0"><a href="index.html" style="display:inline-block;color:#4ECDC4;border:1px solid #4ECDC4;font:700 14px system-ui,sans-serif;padding:10px 18px;border-radius:999px;text-decoration:none">Volver a los recursos</a></nav>
+<div class="bg-grid"></div>
+<div class="container">
+
+  <div class="header">
+    <div class="header-tag">Vecinalismo en la Era Digital</div>
+    <h1>Checklist del <span>Centro Vecinal Digital</span></h1>
+    <p>Marcá lo que tu Centro Vecinal ya tiene y descubrí tu nivel de digitalización con recomendaciones para mejorar.</p>
+  </div>
+
+  <div class="score-section">
+    <div class="score-ring">
+      <svg viewBox="0 0 140 140" width="140" height="140">
+        <circle class="bg-circle" cx="70" cy="70" r="58"/>
+        <circle class="fg-circle" id="fg-circle" cx="70" cy="70" r="58" stroke="var(--gray)"
+          stroke-dasharray="364.42" stroke-dashoffset="364.42"/>
+      </svg>
+      <div class="score-value">
+        <div class="score-pct" id="score-pct">0%</div>
+        <div class="score-label">digitalización</div>
+      </div>
+    </div>
+    <div class="score-level" id="score-level">Empezá a marcar ↓</div>
+  </div>
+
+  <div id="categories"></div>
+
+  <div class="result-card" id="recos-card">
+    <div class="card-label">PRÓXIMOS PASOS</div>
+    <div id="recos-list"></div>
+  </div>
+
+  <div class="footer">
+    <span>Vecinalismo en la Era Digital</span> · Gonzalo "ZeTa" Centeno · 2026
+  </div>
+</div>
+
+<script>
+const data = [
+  { name: 'Comunicación Digital', icon: '📱', items: [
+    { label: 'Página de Facebook activa', hint: 'Con publicaciones al menos semanales' },
+    { label: 'Cuenta de Instagram', hint: 'Para llegar al público joven' },
+    { label: 'Grupo de WhatsApp con vecinos', hint: 'Canal directo con la comunidad' },
+    { label: 'Grupo de WhatsApp de la comisión directiva', hint: 'Para coordinar internamente' },
+    { label: 'Contenido planificado (no improvisado)', hint: 'Calendario o rutina de publicación' },
+    { label: 'Identidad visual (logo, colores, estilo)', hint: 'Que las publicaciones se reconozcan como tuyas' },
+  ]},
+  { name: 'Gestión Administrativa', icon: '📋', items: [
+    { label: 'Libro de actas al día', hint: 'Registro formal de reuniones y decisiones' },
+    { label: 'Registro digital de socios', hint: 'Planilla con datos de contacto actualizados' },
+    { label: 'Notas y gestiones archivadas digitalmente', hint: 'Google Drive, carpeta en la PC o similar' },
+    { label: 'Cuenta de email institucional', hint: 'Para comunicaciones formales' },
+    { label: 'Carpeta compartida en Google Drive', hint: 'Para que toda la comisión acceda a los documentos' },
+  ]},
+  { name: 'Herramientas Digitales', icon: '🛠️', items: [
+    { label: 'Usás Google Forms para encuestas o inscripciones', hint: 'Formularios online para recopilar datos' },
+    { label: 'Usás Google Sheets para planillas', hint: 'Registros, presupuestos, listas de socios' },
+    { label: 'Usás Canva para diseñar flyers', hint: 'Afiches, placas, invitaciones' },
+    { label: 'Usás Google My Maps para mapear el barrio', hint: 'Mapa digital con puntos de interés' },
+    { label: 'Usás Google Calendar para agendar actividades', hint: 'Calendario compartido con la comisión' },
+  ]},
+  { name: 'Inteligencia Artificial', icon: '🤖', items: [
+    { label: 'Usás ChatGPT, Claude u otra IA para redactar', hint: 'Notas, proyectos, comunicados' },
+    { label: 'Sabés armar un prompt con estructura', hint: 'Rol + Contexto + Objetivo + Instrucciones' },
+    { label: 'Subiste documentos a una IA para analizarlos', hint: 'Estatutos, ordenanzas, proyectos' },
+    { label: 'Combinás varias IAs según la tarea', hint: 'Perplexity para investigar, ChatGPT para redactar, etc.' },
+    { label: 'Conocés qué es un agente de IA o automatización', hint: 'Sistemas que trabajan solos 24/7' },
+  ]},
+  { name: 'Participación y Transparencia', icon: '🗳️', items: [
+    { label: 'Publicás los resultados de las gestiones', hint: 'Que el vecino vea qué se logró' },
+    { label: 'Hacés consultas o encuestas a los vecinos', hint: 'Presenciales o digitales' },
+    { label: 'Transmitís en vivo asambleas o sorteos', hint: 'Facebook Live, Instagram Live' },
+    { label: 'Rendís cuentas públicamente', hint: 'Gastos, ingresos, uso de recursos' },
+    { label: 'Documentás actividades con fotos y reseñas', hint: 'Registro visual de lo que se hace' },
+  ]},
+];
+
+let checked = {};
+const totalItems = data.reduce((sum, cat) => sum + cat.items.length, 0);
+
+function init() {
+  const container = document.getElementById('categories');
+  data.forEach((cat, ci) => {
+    const section = document.createElement('div');
+    section.className = 'cat-section';
+
+    const header = document.createElement('div');
+    header.className = 'cat-header';
+    header.innerHTML = `
+      <div class="cat-header-left">
+        <span class="cat-icon">${cat.icon}</span>
+        <span class="cat-name">${cat.name}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="cat-progress" id="cat-prog-${ci}">0/${cat.items.length}</span>
+        <span class="cat-arrow">▼</span>
+      </div>`;
+    header.onclick = () => {
+      header.classList.toggle('open');
+      items.classList.toggle('open');
+    };
+
+    const items = document.createElement('div');
+    items.className = 'cat-items' + (ci === 0 ? ' open' : '');
+    if (ci === 0) header.classList.add('open');
+
+    cat.items.forEach((item, ii) => {
+      const key = `${ci}-${ii}`;
+      checked[key] = false;
+      const div = document.createElement('div');
+      div.className = 'check-item';
+      div.innerHTML = `
+        <div class="checkbox">✓</div>
+        <div class="check-content">
+          <div class="check-label">${item.label}</div>
+          <div class="check-hint">${item.hint}</div>
+        </div>`;
+      div.onclick = () => {
+        checked[key] = !checked[key];
+        div.classList.toggle('checked', checked[key]);
+        updateScore();
+      };
+      items.appendChild(div);
+    });
+
+    section.appendChild(header);
+    section.appendChild(items);
+    container.appendChild(section);
+  });
+  updateScore();
+}
+
+function updateScore() {
+  const total = Object.values(checked).filter(Boolean).length;
+  const pct = Math.round((total / totalItems) * 100);
+
+  document.getElementById('score-pct').textContent = pct + '%';
+
+  const circ = document.getElementById('fg-circle');
+  const circumference = 364.42;
+  circ.style.strokeDashoffset = circumference - (circumference * pct / 100);
+
+  let color, level;
+  if (pct < 25) { color = 'var(--red)'; level = '🔴 Analógico — Tenés mucho por ganar'; }
+  else if (pct < 50) { color = 'var(--yellow)'; level = '🟡 En transición — Vas por buen camino'; }
+  else if (pct < 75) { color = 'var(--cyan)'; level = '🔵 Digital — Tu Centro Vecinal se destaca'; }
+  else { color = 'var(--green)'; level = '🟢 Avanzado — Sos referencia para otros'; }
+
+  circ.style.stroke = color;
+  document.getElementById('score-level').textContent = level;
+
+  // Cat progress
+  data.forEach((cat, ci) => {
+    const catTotal = cat.items.length;
+    const catChecked = cat.items.filter((_, ii) => checked[`${ci}-${ii}`]).length;
+    document.getElementById(`cat-prog-${ci}`).textContent = `${catChecked}/${catTotal}`;
+  });
+
+  updateRecos();
+}
+
+function updateRecos() {
+  const recos = [];
+  const unchecked = [];
+
+  data.forEach((cat, ci) => {
+    cat.items.forEach((item, ii) => {
+      if (!checked[`${ci}-${ii}`]) {
+        unchecked.push({ cat: cat.name, label: item.label, hint: item.hint });
+      }
+    });
+  });
+
+  // Show top 3 unchecked as recommendations
+  const top = unchecked.slice(0, 3);
+  const div = document.getElementById('recos-list');
+
+  if (unchecked.length === 0) {
+    div.innerHTML = `<div class="reco-item" style="border-left-color:var(--green);">
+      <h4>¡Felicitaciones!</h4>
+      <p>Tu Centro Vecinal tiene todos los elementos de digitalización cubiertos. Ahora el desafío es sostenerlo en el tiempo y ayudar a otros Centros Vecinales a dar el mismo salto.</p>
+    </div>`;
+  } else {
+    div.innerHTML = top.map(r =>
+      `<div class="reco-item"><h4>${r.label}</h4><p>${r.hint}. Categoría: ${r.cat}.</p></div>`
+    ).join('');
+  }
+}
+
+init();
+</script>
+</body>
+</html>
